@@ -1,10 +1,10 @@
 package com.github.joaogsantana10.championshipleague.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.util.UUID;
 
@@ -16,13 +16,22 @@ public class Organizer {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Setter
+    @NotBlank
     @Column(nullable = false)
     private String name;
 
     public Organizer(String name){
-        this.name = name;
+        this.name = validatedName(name);
     }
 
+    public void setName(String name){
+        this.name = validatedName(name);
+    }
 
+    private String validatedName(String name){
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be null or blank");
+        }
+        return name;
+    }
 }
