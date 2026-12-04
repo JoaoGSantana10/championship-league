@@ -99,7 +99,7 @@ Custo aceito: `domain` passa a depender do Jakarta Persistence.
 
 | Pasta | Conteúdo |
 |---|---|
-| `domain` | As sete entidades (`Jogo`, `Campeonato`, `Time`, `Organizador`, `Classificacao`, `Inscricao` e `Edicao`) e as interfaces dos repositórios |
+| `domain` | As sete entidades (`Jogo`, `Campeonato`, `Time`, `Organizer`, `Classificacao`, `Inscricao` e `Edicao`) e as interfaces dos repositórios |
 | `application` | Serviços e casos de uso (como `InscricaoService`), exceções (não encontrado, sem permissão e conflito) e DTOs de entrada e saída |
 | `infrastructure` | Controllers e `@ExceptionHandler`, na subpasta `http` |
 

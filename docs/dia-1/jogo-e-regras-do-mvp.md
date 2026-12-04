@@ -106,7 +106,7 @@ Como texto, o estádio traria de volta os problemas de nome e exigiria corrigir 
 
 ## 6. Pendências ao final do dia 1
 
-- Modelar `Campeonato` (atributos, situação, formato com ida e volta), `Time` e `Organizador`.
+- Modelar `Campeonato` (atributos, situação, formato com ida e volta), `Time` e `Organizer`.
 - Decidir se a `Classificação` é guardada ou calculada a partir dos resultados.
 - Definir como o time se inscreve em um campeonato e se o mesmo time pode participar de vários.
 - Anotações restantes da classe `Jogo` (por exemplo `@Entity`, `@Table`, construtor e getters/setters) ficam para a hora de escrever o código.
