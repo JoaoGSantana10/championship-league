@@ -1,0 +1,39 @@
+name: Tarefa
+description: Registrar uma tarefa de desenvolvimento do projeto
+title: "[Tarefa] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Explique o motivo e o contexto desta tarefa.
+      placeholder: O que motivou esta tarefa?
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: Descreva o resultado esperado.
+      placeholder: O que deve estar concluído?
+    validations:
+      required: true
+  - type: textarea
+    id: criterios-de-conclusao
+    attributes:
+      label: Critérios de conclusão
+      description: Liste resultados verificáveis que definem a conclusão.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas
+      description: Inclua decisões, dependências ou referências úteis.
+    validations:
+      required: false
