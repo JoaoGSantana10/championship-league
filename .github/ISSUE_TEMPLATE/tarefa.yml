@@ -2,6 +2,7 @@ name: Tarefa
 description: Registrar uma tarefa de desenvolvimento do projeto
 title: "[Tarefa] "
 labels:
+  - task
   - enhancement
 body:
   - type: textarea
