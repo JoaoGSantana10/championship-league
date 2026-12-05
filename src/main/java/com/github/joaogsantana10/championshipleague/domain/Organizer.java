@@ -11,7 +11,9 @@ import java.util.UUID;
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
+@Table(name = "organizers")
 public class Organizer {
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -33,5 +35,18 @@ public class Organizer {
             throw new IllegalArgumentException("Name cannot be null or blank");
         }
         return name;
+    }
+
+    @Override
+    public boolean equals(Object o){
+        if (this == o ) return true;
+        if (!(o instanceof Organizer other)) return false;
+        if (this.getId() == null || other.getId() == null) return false;
+        return this.getId().equals(other.getId());
+    }
+
+    @Override
+    public int hashCode(){
+        return Organizer.class.hashCode();
     }
 }
