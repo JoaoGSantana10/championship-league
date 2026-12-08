@@ -44,11 +44,11 @@ Hibernate usa `ddl-auto=validate` para conferir o mapeamento sem criar tabelas a
 |---|---|---|
 | 1 — Planejamento e modelagem | Concluída (dias 1–4) | Regras do MVP, relacionamentos e modelo inicial |
 | 2 — Criação do projeto | Concluída (dia 5) | Estrutura inicial da aplicação e dos pacotes |
-| 3 — Entidades e persistência | Em andamento (dias 6–10) | `Organizer`, `League`, `Team` e `Edition`; migrations V1 a V4 aplicadas |
+| 3 — Entidades e persistência | Em andamento (dias 6–11) | `Organizer`, `League`, `Team`, `Edition` e `Registration`; migrations V1 a V5 aplicadas |
 | 4 — Regras de negócio | Próxima | Serviços e regras que dependem de consultas ao banco |
 
-**Próximo passo:** implementar `Registration` e sua migration V5. Depois, serão criadas `Standing` (V6) e `Match` (V7);
-as regras que dependem de outras inscrições, como validar o limite de vagas, serão tratadas na etapa de serviços.
+**Próximo passo:** implementar `Standing` (V6) e `Match` (V7). Depois de concluir essas entidades, começa a etapa 4;
+as regras que dependem de consultas ao banco, como validar o limite de vagas, serão tratadas nos serviços.
 
 ## Tecnologias e ferramentas
 
@@ -79,6 +79,7 @@ Os registros diários incluem decisões de modelagem, aprendizados, correções 
 - [Tabela, equals/hashCode e migration da Organizer — dia 8](docs/semana-2/dia-8/tabela-equals-hashcode-migration-da-organizer.md)
 - [Nomes em inglês, FKs e ordem das migrations — dia 9](docs/semana-2/dia-9/nomes-em-ingles-fks-e-ordem-das-migrations.md)
 - [League, Team, Edition e migrations V2 a V4 — dia 10](docs/semana-2/dia-10/league-team-edition-migrations-v2-v4.md)
+- [Registration e migration V5 — dia 11](docs/semana-2/dia-11/registration-e-migration-v5.md)
 
 ## Executar os testes
 
