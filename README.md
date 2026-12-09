@@ -64,16 +64,15 @@ evoluir o projeto sem colocar as regras do campeonato nos controllers ou acoplar
 
 ### Relações principais
 
-```mermaid
-flowchart LR
-    Organizer --> Edition
-    League --> Edition
-    Edition --> Registration
-    Team --> Registration
-    Registration --> Standing
-    Edition --> Match
-    Team --> Match
-```
+| Origem | Relação | Destino |
+|---|---|---|
+| `Organizer` | Organiza | `Edition` |
+| `League` | Agrupa | `Edition` |
+| `Edition` | Recebe inscrições | `Registration` |
+| `Team` | Participa por meio de | `Registration` |
+| `Registration` aprovada | Tem classificação | `Standing` |
+| `Edition` | Agrupa partidas | `Match` |
+| `Match` | Referencia mandante e visitante | `Team` |
 
 ## Progresso de desenvolvimento
 
