@@ -1,68 +1,151 @@
-# championship-league
+<div align="center">
 
-Uma plataforma para organizar campeonatos e ligas esportivas. A proposta é permitir que organizadores configurem
-edições, que times se inscrevam e que os resultados e a classificação do campeonato possam ser acompanhados em um só
-lugar.
+# Championship League
 
-> **Status:** em desenvolvimento. O projeto está na etapa de construção do domínio e da persistência; os fluxos da
-> aplicação ainda estão sendo implementados.
+**Uma base para organizar ligas, edições e campeonatos esportivos em um só lugar.**
+
+[![Status](https://img.shields.io/badge/status-em%20desenvolvimento-orange)](#progresso-de-desenvolvimento)
+[![License](https://img.shields.io/github/license/JoaoGSantana10/championship-league)](LICENSE)
+
+**Status: em desenvolvimento — domínio e persistência em construção**
+
+</div>
+
+---
+
+## Sobre o projeto
+
+O Championship League é um backend em desenvolvimento para apoiar a organização de campeonatos e ligas. A proposta é
+reunir o ciclo de uma competição: configurar uma edição, receber inscrições de times, registrar partidas e acompanhar
+resultados e classificação.
+
+O foco atual é construir um domínio consistente e sua persistência antes de avançar para os serviços e os fluxos HTTP.
+As funcionalidades descritas como objetivo abaixo representam o escopo planejado do MVP — nem todas estão disponíveis
+ainda.
 
 ## Objetivo do MVP
 
-O modelo do produto está sendo construído em torno de uma liga e de suas edições. Uma edição tem um organizador, um
-período de inscrição e um limite de vagas. Os times podem se inscrever, e a evolução planejada inclui partidas,
-resultados e classificação.
+- **Organizar competições:** cadastrar ligas e criar edições com período de inscrição e limite de vagas.
+- **Gerenciar inscrições:** permitir que times se inscrevam e que suas inscrições sejam aprovadas ou rejeitadas.
+- **Registrar partidas:** associar jogos a uma edição, definir rodada e data e registrar placares.
+- **Acompanhar a classificação:** consolidar pontos, vitórias, empates, derrotas e gols por time.
+- **Manter o histórico:** separar os dados por edição para que cada campeonato tenha seu próprio ciclo.
 
-O domínio está sendo dividido nas seguintes entidades:
+### Modelo de domínio
 
-| Entidade | Responsabilidade |
+| Conceito | Papel no campeonato |
 |---|---|
-| `Organizer` | Organiza uma ou mais edições |
-| `League` | Representa a liga ou campeonato |
-| `Edition` | Representa uma edição da liga, com período de inscrição e limite de vagas |
-| `Team` | Representa um time que pode participar de edições |
-| `Registration` | Liga um time a uma edição e acompanha o status da inscrição |
-| `Standing` | Representa a posição e os números de um time na classificação |
-| `Match` | Representa uma partida entre dois times de uma edição |
-
-As entidades restantes e os fluxos de negócio serão implementados nas próximas etapas.
+| `Organizer` | Organiza uma edição |
+| `League` | Identifica a liga ou competição |
+| `Edition` | Agrupa a competição, o período de inscrição e o limite de vagas |
+| `Team` | Representa um time participante |
+| `Registration` | Vincula um time a uma edição e acompanha o status da inscrição |
+| `Match` | Representa uma partida da edição, com rodada, data e placar |
+| `Standing` | Guarda os números de classificação ligados a uma inscrição aprovada |
 
 ## Arquitetura
 
-O projeto segue uma versão pragmática da Clean Architecture, mantendo as dependências direcionadas ao domínio:
+A implementação está sendo construída de forma incremental. Hoje, o código concentra o modelo de domínio no pacote
+`domain`, com entidades JPA e validações de regras básicas. O esquema do MySQL é versionado com Flyway; o Hibernate
+valida o mapeamento com `ddl-auto=validate`, sem criar ou alterar tabelas automaticamente.
 
-- `domain`: entidades e interfaces de repositório.
-- `application`: serviços, casos de uso, exceções e DTOs de entrada e saída.
-- `infrastructure/http`: controllers e tratamento de exceções HTTP.
+```text
+src/main/java/.../
+├── ChampionshipLeagueApplication.java
+└── domain/                         # Entidades e regras do domínio
 
-O mapeamento JPA fica diretamente nas entidades de domínio. O Flyway controla as alterações do esquema do banco, e o
-Hibernate usa `ddl-auto=validate` para conferir o mapeamento sem criar tabelas automaticamente.
+src/main/resources/
+├── application.properties          # Configuração da aplicação e conexão
+└── db/migration/                   # Histórico do esquema mantido pelo Flyway
+```
 
-## Progresso do desenvolvimento
+As camadas de aplicação (casos de uso e serviços) e de interface HTTP ainda serão adicionadas. Essa separação permitirá
+evoluir o projeto sem colocar as regras do campeonato nos controllers ou acoplar o domínio aos detalhes da API.
 
-| Etapa | Situação | Resultado |
+### Relações principais
+
+```mermaid
+flowchart LR
+    Organizer --> Edition
+    League --> Edition
+    Edition --> Registration
+    Team --> Registration
+    Registration --> Standing
+    Edition --> Match
+    Team --> Match
+```
+
+## Progresso de desenvolvimento
+
+| Frente | Situação | Detalhes |
 |---|---|---|
-| 1 — Planejamento e modelagem | Concluída (dias 1–4) | Regras do MVP, relacionamentos e modelo inicial |
-| 2 — Criação do projeto | Concluída (dia 5) | Estrutura inicial da aplicação e dos pacotes |
-| 3 — Entidades e persistência | Em andamento (dias 6–11) | `Organizer`, `League`, `Team`, `Edition` e `Registration`; migrations V1 a V5 aplicadas |
-| 4 — Regras de negócio | Próxima | Serviços e regras que dependem de consultas ao banco |
+| Base do projeto | Concluída | Spring Boot, Gradle e configuração inicial |
+| Domínio e persistência | Em andamento | Entidades principais e migrations Flyway V1–V6 |
+| Classificação | Modelada | `Standing` e tabela criados na migration V6 |
+| Partidas | Em andamento | Entidade iniciada; migration e fluxo de resultados ainda pendentes |
+| Regras de negócio | Próxima etapa | Serviços para inscrições, limite de vagas e atualização da classificação |
+| API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
+| Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo passo:** implementar `Standing` (V6) e `Match` (V7). Depois de concluir essas entidades, começa a etapa 4;
-as regras que dependem de consultas ao banco, como validar o limite de vagas, serão tratadas nos serviços.
+**Próximo marco:** concluir a persistência de partidas (migration V7) e avançar para os serviços que validam e coordenam
+os fluxos do MVP.
 
 ## Tecnologias e ferramentas
 
-- Java e Spring Boot
-- JPA/Hibernate para o mapeamento objeto-relacional
-- MySQL como banco de dados
-- Flyway para versionamento das migrations
-- Gradle para build e execução dos testes
+<div>
+
+[![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![MySQL](https://img.shields.io/badge/MySQL-9.7-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Hibernate](https://img.shields.io/badge/Hibernate-JPA-59666C?logo=hibernate&logoColor=white)](https://hibernate.org/)
+[![Flyway](https://img.shields.io/badge/Flyway-Migrations-CC0200?logo=flyway&logoColor=white)](https://flywaydb.org/)
+[![Gradle](https://img.shields.io/badge/Gradle-Build-02303A?logo=gradle&logoColor=white)](https://gradle.org/)
+[![Docker Compose](https://img.shields.io/badge/Docker_Compose-Database-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+
+</div>
+
+| Tecnologia | Uso no projeto |
+|---|---|
+| Java 25 | Linguagem e runtime |
+| Spring Boot 4.2 | Configuração e inicialização da aplicação |
+| Spring Data JPA / Hibernate | Persistência e mapeamento objeto-relacional |
+| MySQL 9.7 | Banco de dados relacional de desenvolvimento |
+| Flyway | Versionamento das alterações do esquema |
+| Gradle | Build e execução dos testes |
+| Docker Compose | Inicialização local do MySQL |
+
+## Executar localmente
+
+### Pré-requisitos
+
+- JDK 25
+- Docker com Docker Compose
+
+### Aplicação
+
+Na raiz do repositório, inicie a aplicação:
+
+```bash
+./gradlew bootRun
+```
+
+O suporte a Docker Compose do Spring Boot inicia o MySQL definido em `compose.yml`. A aplicação se conecta ao banco
+local na porta `3307`; o Flyway aplica as migrations disponíveis durante a inicialização.
+
+No Windows, use `gradlew.bat bootRun`.
+
+### Testes
+
+```bash
+./gradlew test
+```
 
 ## Documentação de desenvolvimento
 
-Os registros diários incluem decisões de modelagem, aprendizados, correções e próximos passos.
+Os registros de desenvolvimento documentam as decisões de modelagem, os aprendizados e os próximos passos.
 
-### Semana 1
+<details>
+<summary><strong>Semana 1 — planejamento e início do projeto</strong></summary>
 
 - [Jogo e regras do MVP — dia 1](docs/semana-1/dia-1/jogo-e-regras-do-mvp.md)
 - [Relacionamentos, inscrição e classificação — dia 2](docs/semana-1/dia-2/relacionamentos-inscricao-classificacao.md)
@@ -74,17 +157,22 @@ Os registros diários incluem decisões de modelagem, aprendizados, correções 
 - [Persistência, Flyway e primeira entidade — dia 6](docs/semana-1/dia-6/fim-da-etapa-2-persistencia-flyway-primeira-entidade.md)
 - [Validação de `name` na Organizer — dia 7](docs/semana-1/dia-7/validacao-do-name-na-organizer.md)
 
-### Semana 2
+</details>
+
+<details>
+<summary><strong>Semana 2 — persistência e entidades</strong></summary>
 
 - [Tabela, equals/hashCode e migration da Organizer — dia 8](docs/semana-2/dia-8/tabela-equals-hashcode-migration-da-organizer.md)
 - [Nomes em inglês, FKs e ordem das migrations — dia 9](docs/semana-2/dia-9/nomes-em-ingles-fks-e-ordem-das-migrations.md)
 - [League, Team, Edition e migrations V2 a V4 — dia 10](docs/semana-2/dia-10/league-team-edition-migrations-v2-v4.md)
 - [Registration e migration V5 — dia 11](docs/semana-2/dia-11/registration-e-migration-v5.md)
 
-## Executar os testes
+</details>
 
-Na raiz do projeto, execute:
+---
 
-```bash
-./gradlew test
-```
+<div align="center">
+
+Feito para aprender, modelar e construir — uma edição de cada vez. 🏆
+
+</div>
