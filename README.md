@@ -41,7 +41,14 @@ ainda.
 | `Team` | Representa um time participante |
 | `Registration` | Vincula um time a uma edição e acompanha o status da inscrição |
 | `Match` | Representa uma partida da edição, com rodada, data e placar |
-| `Standing` | Guarda os números de classificação ligados a uma inscrição aprovada |
+| `Standing` | Guarda os números da classificação e a dedução de pontos de uma inscrição aprovada |
+
+### Regras de domínio já modeladas
+
+- Uma classificação só pode ser criada para uma inscrição aprovada.
+- A classificação mantém os números dos jogos; partidas e resultados são validados antes de alterar o estado.
+- Jogos ainda não disputados têm os dois placares vazios. Um resultado pode ser corrigido ou removido.
+- A dedução de pontos é armazenada como valor positivo; os pontos efetivos são **pontos dos jogos − dedução**.
 
 ## Arquitetura
 
@@ -79,15 +86,16 @@ evoluir o projeto sem colocar as regras do campeonato nos controllers ou acoplar
 | Frente | Situação | Detalhes |
 |---|---|---|
 | Base do projeto | Concluída | Spring Boot, Gradle e configuração inicial |
-| Domínio e persistência | Em andamento | Entidades principais e migrations Flyway V1–V6 |
-| Classificação | Modelada | `Standing` e tabela criados na migration V6 |
-| Partidas | Em andamento | Entidade iniciada; migration e fluxo de resultados ainda pendentes |
-| Regras de negócio | Próxima etapa | Serviços para inscrições, limite de vagas e atualização da classificação |
+| Domínio e persistência | Em andamento | Entidades principais concluídas; migrations Flyway V1–V7 aplicadas |
+| Classificação | Concluída | `Standing` e tabela criados na migration V6 |
+| Partidas | Concluída | `Match` e tabela criados na migration V7 |
+| Repositórios | Próxima etapa | Interfaces Spring Data JPA para acesso aos dados |
+| Regras de negócio | Planejada | Serviços para inscrições, limite de vagas e atualização da classificação |
 | API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** concluir a persistência de partidas (migration V7) e avançar para os serviços que validam e coordenam
-os fluxos do MVP.
+**Próximo marco:** criar os repositórios para concluir a etapa 3; depois, iniciar os serviços e as regras de negócio da
+etapa 4.
 
 ## Tecnologias e ferramentas
 
@@ -165,6 +173,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 - [Nomes em inglês, FKs e ordem das migrations — dia 9](docs/semana-2/dia-9/nomes-em-ingles-fks-e-ordem-das-migrations.md)
 - [League, Team, Edition e migrations V2 a V4 — dia 10](docs/semana-2/dia-10/league-team-edition-migrations-v2-v4.md)
 - [Registration e migration V5 — dia 11](docs/semana-2/dia-11/registration-e-migration-v5.md)
+- [Standing, Match e migrations V6 e V7 — dia 12](docs/semana-2/dia-12/standing-match-migrations-v6-v7.md)
 
 </details>
 
