@@ -21,6 +21,8 @@ public class Team {
     @Column(nullable = false)
     private String name;
 
+    private final static int MAX_NAME_LENGTH = 255;
+
     public Team(String name){
         this.name = validatedName(name);
     }
@@ -30,8 +32,11 @@ public class Team {
     }
 
     private String validatedName(String name) {
-        if(name == null || name.isBlank()) {
+        if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Team name cannot be null or blank");
+        }
+        if (name.length() > MAX_NAME_LENGTH) {
+            throw new IllegalArgumentException("Team name cannot exceed " + MAX_NAME_LENGTH + " characters");
         }
         return name;
     }
