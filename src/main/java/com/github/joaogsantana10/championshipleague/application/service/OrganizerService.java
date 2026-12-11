@@ -17,6 +17,6 @@ public class OrganizerService {
     public OrganizerResponse registerOrganizer(OrganizerRequest organizerRequest) {
         Organizer organizer = new Organizer(organizerRequest.name());
         Organizer savedOrganizer = organizerRepository.save(organizer);
-        return new OrganizerResponse((savedOrganizer.getId()), savedOrganizer.getName());
+        return new OrganizerResponse(savedOrganizer.getId(), savedOrganizer.getName());
     }
 }
