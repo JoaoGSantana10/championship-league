@@ -34,6 +34,9 @@ public class Organizer {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name cannot be null or blank");
         }
+        if (name.length() > 255 ) {
+            throw new IllegalArgumentException("Name cannot exceed 255 characters");
+        }
         return name;
     }
 
