@@ -67,7 +67,7 @@ Cada time aprovado tem **uma linha** de classificação, criada **zerada** no mo
 |---|---|
 | Guardados e escritos por alguém | Referência à Inscrição; punição de pontos (valor próprio, por exemplo −3) |
 | Guardados e recalculados a cada resultado | `pontos` (só os que vêm dos jogos), `vitorias`, `empates`, `derrotas`, `jogos`, `golsPro`, `golsSofridos` |
-| Calculados na hora, sem guardar | `saldo` (gols pró − gols sofridos) e o total de pontos (pontos dos jogos + punição) |
+| Calculados na hora, sem guardar | `saldo` (gols pró − gols sofridos) e o total de pontos efetivos (pontos dos jogos − dedução) |
 
 ### Pontuação
 
@@ -79,7 +79,7 @@ Cada time aprovado tem **uma linha** de classificação, criada **zerada** no mo
 
 ### Ordem da tabela
 
-1. Pontos totais (pontos dos jogos + punição)
+1. Pontos totais (pontos dos jogos − dedução)
 2. Maior número de vitórias
 3. Maior saldo de gols
 4. Maior número de gols pró
@@ -138,7 +138,7 @@ Ordenar a tabela é mais simples com um campo que já existe do que com um valor
 
 ### Punição de pontos como valor separado
 
-Se só o total de pontos fosse guardado, o recálculo a partir dos jogos apagaria a punição, porque ela não vem de nenhuma partida. Guardando a punição como valor próprio (por exemplo, −3), o recálculo refaz só a parte dos jogos, e o total é "pontos dos jogos + punição". Cancelar a punição é zerar esse valor.
+Se só o total de pontos fosse guardado, o recálculo a partir dos jogos apagaria a punição, porque ela não vem de nenhuma partida. Guardando a dedução como um valor positivo separado (por exemplo, 3), o recálculo refaz só a parte dos jogos, e os pontos efetivos são "pontos dos jogos − dedução". Cancelar a dedução é zerar esse valor.
 
 ### Critérios de desempate e cortes do MVP
 

@@ -53,7 +53,7 @@
 
 ## 10. Punição de pontos guardada à parte
 
-- **Decisão:** a punição é um valor próprio da Classificacao (ex.: -3), fora do recálculo. Total = pontos dos jogos + punição.
+- **Decisão:** a dedução é um valor positivo próprio da Classificacao (ex.: 3), fora do recálculo. Pontos efetivos = pontos dos jogos − dedução.
 - **Por quê:** ela vem de uma decisão do organizador, não de um jogo. Dentro do recálculo, ela sumiria ou se repetiria.
 
 ## Pendências para o dia 4

@@ -77,7 +77,7 @@ Por que a punição fica de fora do recálculo: ela vem de uma decisão do organ
 
 ## 8. Ordem da tabela de classificação (MVP)
 
-1. Pontos totais (pontos dos jogos + punição)
+1. Pontos totais (pontos dos jogos − dedução)
 2. Vitórias
 3. Saldo de gols (gols pró menos gols sofridos)
 4. Gols pró

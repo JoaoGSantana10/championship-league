@@ -181,5 +181,5 @@ relações, além do índice da chave primária.
 2. Na etapa 4, implementar as regras que dependem de consultas ao banco, incluindo limite de vagas e validação das
    inscrições dos times.
 3. Definir os nomes definitivos das exceções.
-4. Atualizar a documentação anterior para refletir que pontos efetivos são **pontos dos jogos − dedução**.
+4. Atualizar a documentação anterior para refletir que pontos efetivos são **pontos dos jogos − dedução** — corrigido no dia 13.
 5. Configurar o dialeto SQL do IntelliJ para remover o aviso de dialeto não configurado.

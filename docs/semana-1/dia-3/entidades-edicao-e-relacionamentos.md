@@ -94,7 +94,7 @@ Uma linha por inscrição aprovada, que **nasce zerada** no momento da aprovaç�
 | Campo | Tipo | Grupo |
 |---|---|---|
 | inscricao | referência (1 para 1, **única**) | Escrito por alguém |
-| punição de pontos | inteiro (ex.: -3) | Escrito por alguém |
+| dedução de pontos | inteiro positivo (ex.: 3) | Escrito por alguém |
 | pontos | inteiro | Recalculado a partir dos jogos (**só** os pontos dos jogos) |
 | vitorias | inteiro | Recalculado |
 | empates | inteiro | Recalculado |
@@ -104,7 +104,7 @@ Uma linha por inscrição aprovada, que **nasce zerada** no momento da aprovaç�
 | golsSofridos | inteiro | Recalculado |
 | saldo de gols | — | **Não é guardado**: calculado na hora (gols pró menos gols sofridos) |
 
-**Total de pontos** exibido na tabela = pontos dos jogos + punição.
+**Total de pontos** exibido na tabela = pontos dos jogos − dedução.
 
 ## Fora do MVP (segunda versão)
 

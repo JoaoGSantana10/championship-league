@@ -25,7 +25,7 @@
 ### 1.3 Reafirmações da revisão
 
 - A unicidade da **Classificação por Inscrição** precisa ser garantida **também no banco**, não só no Service. Cenário que justifica: duas requisições simultâneas aprovando a mesma inscrição passariam pela verificação do Service ao mesmo tempo e criariam duas classificações.
-- Os **pontos totais** (pontos dos jogos + punição) não são guardados: são calculados na hora, no mesmo grupo do saldo de gols.
+- Os **pontos efetivos** (pontos dos jogos − dedução) não são guardados: são calculados na hora, no mesmo grupo do saldo de gols.
 - O N para N entre **Time e Edição** é concretizado pela própria **Inscrição** (não existe ligação direta nem tabela de ligação extra).
 
 ## 2. Modelo completo (7 entidades)
@@ -105,14 +105,14 @@ Regras:
 | punição de pontos | Escrito por alguém (ex.: -3), sobrevive ao recálculo |
 | pontos (só dos jogos), vitórias, empates, derrotas, jogos, golsPro, golsSofridos | Guardados e **recalculados** a cada resultado a partir dos jogos |
 | saldo de gols | **Calculado na hora** (golsPro − golsSofridos) |
-| pontos totais | **Calculado na hora** (pontos dos jogos + punição) |
+| pontos efetivos | **Calculado na hora** (pontos dos jogos − dedução) |
 
 Regras:
 
 - Uma Inscrição tem no máximo **uma** Classificação; garantido no Service **e** no banco.
 - Pontuação (regra de negócio, no Service): vitória 3, empate 1, derrota 0; jogos = vitórias + empates + derrotas.
 - Ao registrar ou corrigir um resultado, o Service **refaz a conta** da Classificação dos dois times a partir dos jogos da edição com placar preenchido, sobrescrevendo só os valores vindos dos jogos (não mexe na punição nem na referência à Inscrição).
-- **Ordem da tabela (MVP):** pontos totais → vitórias → saldo de gols → gols pró → ordem alfabética.
+- **Ordem da tabela (MVP):** pontos efetivos → vitórias → saldo de gols → gols pró → ordem alfabética.
 
 ### Jogo
 

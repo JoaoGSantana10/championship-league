@@ -86,16 +86,16 @@ evoluir o projeto sem colocar as regras do campeonato nos controllers ou acoplar
 | Frente | Situação | Detalhes |
 |---|---|---|
 | Base do projeto | Concluída | Spring Boot, Gradle e configuração inicial |
-| Domínio e persistência | Em andamento | Entidades principais concluídas; migrations Flyway V1–V7 aplicadas |
+| Domínio e persistência | Concluída | Entidades principais concluídas; migrations Flyway V1–V7 aplicadas |
 | Classificação | Concluída | `Standing` e tabela criados na migration V6 |
 | Partidas | Concluída | `Match` e tabela criados na migration V7 |
-| Repositórios | Próxima etapa | Interfaces Spring Data JPA para acesso aos dados |
-| Regras de negócio | Planejada | Serviços para inscrições, limite de vagas e atualização da classificação |
+| Repositórios | Concluída | 7 interfaces Spring Data JPA reconhecidas pela aplicação |
+| Regras de negócio | Em andamento | Etapa 4 iniciada; caso de uso de cadastro de organizador planejado |
 | API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** criar os repositórios para concluir a etapa 3; depois, iniciar os serviços e as regras de negócio da
-etapa 4.
+**Próximo marco:** implementar na etapa 4 os casos de uso, começando pelo cadastro de `Organizer` e seguindo pelas regras
+de liga, edição, inscrições, partidas e classificação.
 
 ## Tecnologias e ferramentas
 
@@ -174,6 +174,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 - [League, Team, Edition e migrations V2 a V4 — dia 10](docs/semana-2/dia-10/league-team-edition-migrations-v2-v4.md)
 - [Registration e migration V5 — dia 11](docs/semana-2/dia-11/registration-e-migration-v5.md)
 - [Standing, Match e migrations V6 e V7 — dia 12](docs/semana-2/dia-12/standing-match-migrations-v6-v7.md)
+- [Repositórios, planejamento da etapa 4 e cadastro de Organizer — dia 13](docs/semana-2/dia-13/repositorios-planejamento-etapa-4.md)
 
 </details>
 
