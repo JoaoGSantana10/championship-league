@@ -52,22 +52,52 @@ ainda.
 
 ## Arquitetura
 
-A implementação está sendo construída de forma incremental. Hoje, o código concentra o modelo de domínio no pacote
-`domain`, com entidades JPA e validações de regras básicas. O esquema do MySQL é versionado com Flyway; o Hibernate
-valida o mapeamento com `ddl-auto=validate`, sem criar ou alterar tabelas automaticamente.
+A implementação está sendo construída de forma incremental. O modelo de domínio fica no pacote `domain`, com
+entidades JPA e regras que dependem dos próprios objetos. A camada `application` já contém DTOs, exceções e Services
+que orquestram os primeiros casos de uso. O esquema do MySQL é versionado com Flyway; o Hibernate valida o mapeamento
+com `ddl-auto=validate`, sem criar ou alterar tabelas automaticamente.
 
 ```text
 src/main/java/.../
 ├── ChampionshipLeagueApplication.java
-└── domain/                         # Entidades e regras do domínio
+├── application/
+│   ├── dto/
+│   │   ├── input/                  # Requests recebidos pelos casos de uso
+│   │   └── output/                 # Responses devolvidos pelos casos de uso
+│   ├── exception/                  # Exceções da aplicação
+│   └── service/                    # Orquestração dos casos de uso
+└── domain/                         # Entidades, regras e repositórios
 
 src/main/resources/
 ├── application.properties          # Configuração da aplicação e conexão
 └── db/migration/                   # Histórico do esquema mantido pelo Flyway
 ```
 
-As camadas de aplicação (casos de uso e serviços) e de interface HTTP ainda serão adicionadas. Essa separação permitirá
-evoluir o projeto sem colocar as regras do campeonato nos controllers ou acoplar o domínio aos detalhes da API.
+A camada HTTP (controllers e tratamento de erros para respostas HTTP) ainda não foi criada. Quando entrar, ela chamará
+os Services sem colocar regras de negócio nos controllers nem expor as entidades do domínio diretamente.
+
+### Casos de uso implementados
+
+A etapa 4 (regras de negócio) começou. Os quatro primeiros casos de uso já têm `Service`, `Request` e `Response`;
+os DTOs são `record`s e carregam dados entre as camadas, enquanto os Services usam injeção de dependência por
+construtor e retornam os dados da entidade salva.
+
+| Caso de uso | Entrada | Saída | Comportamento principal |
+|---|---|---|---|
+| Cadastrar `Organizer` | `OrganizerRequest(name)` | `OrganizerResponse(id, name)` | Valida e salva o organizador |
+| Criar `League` | `LeagueRequest(name)` | `LeagueResponse(id, name)` | Valida e salva a liga |
+| Criar `Edition` | `EditionRequest(leagueId, organizerId, startOfRegistration, endOfRegistration, seatLimit)` | `EditionResponse(id, organizerId, leagueId, startOfRegistration, endOfRegistration, seatLimit)` | Busca liga e organizador pelos ids, cria e salva a edição |
+| Cadastrar `Team` | `TeamRequest(name)` | `TeamResponse(id, name)` | Valida e salva o time |
+
+As entidades `Organizer`, `League` e `Team` rejeitam nomes nulos, em branco ou com mais de 255 caracteres. A `Edition`
+exige datas não nulas, início do período de inscrição anterior ao fim, `seatLimit` positivo e referências válidas a
+`Organizer` e `League`. Se uma dessas referências não existir, o `EditionService` lança
+`ResourceNotFoundException`. Essa exceção ainda não é convertida em HTTP 404 porque a camada HTTP não foi
+implementada.
+
+Os casos de uso de inscrição, calendário, partidas e classificação ainda não estão implementados. O próximo é criar
+`Registration`: o status deve nascer como `PENDING`, e a regra de período e a consulta de inscrição duplicada precisam
+ser definidas antes de escrever esse fluxo.
 
 ### Relações principais
 
@@ -90,12 +120,12 @@ evoluir o projeto sem colocar as regras do campeonato nos controllers ou acoplar
 | Classificação | Concluída | `Standing` e tabela criados na migration V6 |
 | Partidas | Concluída | `Match` e tabela criados na migration V7 |
 | Repositórios | Concluída | 7 interfaces Spring Data JPA reconhecidas pela aplicação |
-| Regras de negócio | Em andamento | Etapa 4 iniciada; caso de uso de cadastro de organizador planejado |
+| Regras de negócio | Em andamento | Etapa 4 iniciada; 4 dos 14 casos de uso planejados implementados |
 | API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** implementar na etapa 4 os casos de uso, começando pelo cadastro de `Organizer` e seguindo pelas regras
-de liga, edição, inscrições, partidas e classificação.
+**Próximo marco:** implementar o caso de uso de criação de `Registration`, definindo os DTOs, a validação do período de
+inscrição e a consulta para impedir duplicidade por edição + time. O status inicial será `PENDING`.
 
 ## Tecnologias e ferramentas
 
@@ -175,6 +205,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 - [Registration e migration V5 — dia 11](docs/semana-2/dia-11/registration-e-migration-v5.md)
 - [Standing, Match e migrations V6 e V7 — dia 12](docs/semana-2/dia-12/standing-match-migrations-v6-v7.md)
 - [Repositórios, planejamento da etapa 4 e cadastro de Organizer — dia 13](docs/semana-2/dia-13/repositorios-planejamento-etapa-4.md)
+- [Casos de uso da etapa 4: Organizer, League, Edition e Team — dia 14](docs/semana-2/dia-14/casos-de-uso-etapa-4-organizer-league-edition-team.md)
 
 </details>
 
