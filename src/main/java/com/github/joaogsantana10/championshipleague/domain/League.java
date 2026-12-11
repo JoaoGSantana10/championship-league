@@ -21,6 +21,8 @@ public class League {
     @Column(nullable = false)
     private String name;
 
+    private static final int MAX_NAME_LENGTH = 255;
+
     public League(String name){
         this.name = validatedName(name);
     }
@@ -32,6 +34,9 @@ public class League {
     private String validatedName(String name){
         if(name == null || name.isBlank()){
             throw new IllegalArgumentException("Name cannot be null or blank");
+        }
+        if (name.length() > MAX_NAME_LENGTH) {
+            throw new IllegalArgumentException("Name cannot exceed " + MAX_NAME_LENGTH + " characters");
         }
         return name;
     }
