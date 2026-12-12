@@ -1,24 +1,31 @@
 package com.github.joaogsantana10.championshipleague.application.service;
 
+import com.github.joaogsantana10.championshipleague.application.dto.input.HandleRegistrationRequest;
 import com.github.joaogsantana10.championshipleague.application.dto.input.RegistrationRequest;
 import com.github.joaogsantana10.championshipleague.application.dto.output.RegistrationResponse;
+import com.github.joaogsantana10.championshipleague.application.exception.NotAllowedException;
 import com.github.joaogsantana10.championshipleague.application.exception.ResourceNotFoundException;
 import com.github.joaogsantana10.championshipleague.domain.*;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 public class RegistrationService {
     private final RegistrationRepository registrationRepository;
     private final EditionRepository editionRepository;
     private final TeamRepository teamRepository;
+    private final StandingRepository standingRepository;
 
     public RegistrationService(RegistrationRepository registrationRepository, EditionRepository editionRepository,
-                               TeamRepository teamRepository) {
+                               TeamRepository teamRepository, StandingRepository standingRepository) {
         this.registrationRepository = registrationRepository;
         this.editionRepository = editionRepository;
         this.teamRepository = teamRepository;
+        this.standingRepository = standingRepository;
     }
 
     public RegistrationResponse registerTeamInEdition(RegistrationRequest registrationRequest) {
@@ -26,7 +33,7 @@ public class RegistrationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Edition not found"));
         Team team = teamRepository.findById(registrationRequest.teamId())
                 .orElseThrow(() -> new ResourceNotFoundException("Team not found"));
-        if (!edition.isRegistrationOpen(LocalDateTime.now())){
+        if (!edition.isRegistrationOpen(LocalDateTime.now())) {
             throw new IllegalStateException("Registration is closed for this edition.");
         }
         if (registrationRepository.existsByEditionIdAndTeamId(registrationRequest.editionId(),
@@ -38,4 +45,46 @@ public class RegistrationService {
         return new RegistrationResponse(savedRegistration.getId(), savedRegistration.getEdition().getId(),
                 savedRegistration.getTeam().getId(), savedRegistration.getStatus());
     }
+
+    private Registration findRegistrationForOrganizer(UUID registrationId, UUID organizerId) {
+        Registration registration = registrationRepository.findById(registrationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Registration not found"));
+        Organizer organizer = registration.getEdition().getOrganizer();
+        if (!organizer.getId().equals(organizerId)) {
+            throw new NotAllowedException("Organizer not authorized for this registration.");
+        }
+        return registration;
+    }
+
+    @Transactional
+    public RegistrationResponse approveRegistration(HandleRegistrationRequest handleRegistrationRequest) {
+        Registration registration = findRegistrationForOrganizer(handleRegistrationRequest.registrationId(),
+                handleRegistrationRequest.organizerId());
+
+        long approved = registrationRepository.countByEditionIdAndStatus(registration.getEdition().getId(),
+                RegistrationStatus.APPROVED);
+        if (approved >= registration.getEdition().getSeatLimit()) {
+            throw new IllegalStateException("Seat limit reached for this edition.");
+        }
+
+        registration.approve();
+
+        standingRepository.save(new Standing(registration));
+
+        return new RegistrationResponse(registration.getId(), registration.getEdition().getId(),
+                registration.getTeam().getId(), registration.getStatus());
+    }
+
+    @Transactional
+    public RegistrationResponse rejectRegistration(HandleRegistrationRequest handleRegistrationRequest) {
+        Registration registration = findRegistrationForOrganizer(handleRegistrationRequest.registrationId(),
+                handleRegistrationRequest.organizerId());
+
+        registration.reject();
+
+        return new RegistrationResponse(registration.getId(), registration.getEdition().getId(),
+                registration.getTeam().getId(), registration.getStatus());
+    }
+
+
 }
