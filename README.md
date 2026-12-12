@@ -7,7 +7,7 @@
 [![Status](https://img.shields.io/badge/status-em%20desenvolvimento-orange)](#progresso-de-desenvolvimento)
 [![License](https://img.shields.io/github/license/JoaoGSantana10/championship-league)](LICENSE)
 
-**Status: em desenvolvimento — domínio e persistência em construção**
+**Status: em desenvolvimento — regras de negócio em construção**
 
 </div>
 
@@ -19,9 +19,9 @@ O Championship League é um backend em desenvolvimento para apoiar a organizaç�
 reunir o ciclo de uma competição: configurar uma edição, receber inscrições de times, registrar partidas e acompanhar
 resultados e classificação.
 
-O foco atual é construir um domínio consistente e sua persistência antes de avançar para os serviços e os fluxos HTTP.
-As funcionalidades descritas como objetivo abaixo representam o escopo planejado do MVP — nem todas estão disponíveis
-ainda.
+O domínio, a persistência e os primeiros casos de uso já estão implementados. O foco atual é completar as regras de
+negócio antes de avançar para os fluxos HTTP. As funcionalidades descritas como objetivo abaixo representam o escopo
+planejado do MVP — nem todas estão disponíveis ainda.
 
 ## Objetivo do MVP
 
@@ -78,7 +78,7 @@ os Services sem colocar regras de negócio nos controllers nem expor as entidade
 
 ### Casos de uso implementados
 
-A etapa 4 (regras de negócio) começou. Os quatro primeiros casos de uso já têm `Service`, `Request` e `Response`;
+A etapa 4 (regras de negócio) está em andamento. Os primeiros casos de uso já têm `Service`, `Request` e `Response`;
 os DTOs são `record`s e carregam dados entre as camadas, enquanto os Services usam injeção de dependência por
 construtor e retornam os dados da entidade salva.
 
@@ -88,6 +88,8 @@ construtor e retornam os dados da entidade salva.
 | Criar `League` | `LeagueRequest(name)` | `LeagueResponse(id, name)` | Valida e salva a liga |
 | Criar `Edition` | `EditionRequest(leagueId, organizerId, startOfRegistration, endOfRegistration, seatLimit)` | `EditionResponse(id, organizerId, leagueId, startOfRegistration, endOfRegistration, seatLimit)` | Busca liga e organizador pelos ids, cria e salva a edição |
 | Cadastrar `Team` | `TeamRequest(name)` | `TeamResponse(id, name)` | Valida e salva o time |
+| Criar `Registration` | `RegistrationRequest(editionId, teamId)` | `RegistrationResponse(id, editionId, teamId, status)` | Confere entidades, período de inscrição e duplicidade; nova inscrição começa `PENDING` |
+| Aprovar ou rejeitar `Registration` | `HandleRegistrationRequest(registrationId, organizerId)` | `RegistrationResponse(id, editionId, teamId, status)` | Confere o organizador responsável; aprovação respeita o limite de vagas e cria uma `Standing` zerada; rejeição não cria classificação |
 
 As entidades `Organizer`, `League` e `Team` rejeitam nomes nulos, em branco ou com mais de 255 caracteres. A `Edition`
 exige datas não nulas, início do período de inscrição anterior ao fim, `seatLimit` positivo e referências válidas a
@@ -95,9 +97,16 @@ exige datas não nulas, início do período de inscrição anterior ao fim, `sea
 `ResourceNotFoundException`. Essa exceção ainda não é convertida em HTTP 404 porque a camada HTTP não foi
 implementada.
 
-Os casos de uso de inscrição, calendário, partidas e classificação ainda não estão implementados. O próximo é criar
-`Registration`: o status deve nascer como `PENDING`, e a regra de período e a consulta de inscrição duplicada precisam
-ser definidas antes de escrever esse fluxo.
+O período de inscrição inclui os instantes exatos de início e fim. Uma equipe só pode ter uma inscrição por edição,
+independentemente do status. Apenas o organizador associado à edição pode aprovar ou rejeitar a inscrição; a aprovação
+é transacional, verifica o limite de vagas e cria uma classificação inicial. A aplicação ainda recebe o `organizerId`
+diretamente no pedido, portanto essa identificação não é autenticação: a proteção por token está planejada para uma
+etapa posterior.
+
+`ResourceNotFoundException` representa recursos inexistentes e `NotAllowedException` representa falta de permissão.
+Conflitos de estado ainda usam `IllegalStateException`. Os códigos HTTP 404, 403 e 409 são os resultados planejados;
+como a camada HTTP e seu `@ExceptionHandler` ainda não existem, essas exceções ainda não são traduzidas em respostas
+HTTP. A geração do calendário, os fluxos de partidas e as consultas de classificação continuam pendentes.
 
 ### Relações principais
 
@@ -120,12 +129,12 @@ ser definidas antes de escrever esse fluxo.
 | Classificação | Concluída | `Standing` e tabela criados na migration V6 |
 | Partidas | Concluída | `Match` e tabela criados na migration V7 |
 | Repositórios | Concluída | 7 interfaces Spring Data JPA reconhecidas pela aplicação |
-| Regras de negócio | Em andamento | Etapa 4 iniciada; 4 dos 14 casos de uso planejados implementados |
+| Regras de negócio | Em andamento | Etapa 4; 6 dos 14 casos de uso planejados implementados |
 | API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** implementar o caso de uso de criação de `Registration`, definindo os DTOs, a validação do período de
-inscrição e a consulta para impedir duplicidade por edição + time. O status inicial será `PENDING`.
+**Próximo marco:** implementar a geração do calendário de pontos corridos (item 7), após definir se ela só pode ocorrer
+depois do encerramento das inscrições.
 
 ## Tecnologias e ferramentas
 
@@ -206,6 +215,13 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 - [Standing, Match e migrations V6 e V7 — dia 12](docs/semana-2/dia-12/standing-match-migrations-v6-v7.md)
 - [Repositórios, planejamento da etapa 4 e cadastro de Organizer — dia 13](docs/semana-2/dia-13/repositorios-planejamento-etapa-4.md)
 - [Casos de uso da etapa 4: Organizer, League, Edition e Team — dia 14](docs/semana-2/dia-14/casos-de-uso-etapa-4-organizer-league-edition-team.md)
+
+</details>
+
+<details>
+<summary><strong>Semana 3 — regras de negócio</strong></summary>
+
+- [Inscrição, aprovação e rejeição — dia 15](docs/semana-3/dia-15/inscricao-aprovacao-e-rejeicao.md)
 
 </details>
 
