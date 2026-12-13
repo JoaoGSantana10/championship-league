@@ -19,13 +19,16 @@ public class RegistrationService {
     private final EditionRepository editionRepository;
     private final TeamRepository teamRepository;
     private final StandingRepository standingRepository;
+    private final MatchRepository matchRepository;
 
     public RegistrationService(RegistrationRepository registrationRepository, EditionRepository editionRepository,
-                               TeamRepository teamRepository, StandingRepository standingRepository) {
+                               TeamRepository teamRepository,
+                               StandingRepository standingRepository, MatchRepository matchRepository) {
         this.registrationRepository = registrationRepository;
         this.editionRepository = editionRepository;
         this.teamRepository = teamRepository;
         this.standingRepository = standingRepository;
+        this.matchRepository = matchRepository;
     }
 
     public RegistrationResponse registerTeamInEdition(RegistrationRequest registrationRequest) {
@@ -60,6 +63,11 @@ public class RegistrationService {
     public RegistrationResponse approveRegistration(HandleRegistrationRequest handleRegistrationRequest) {
         Registration registration = findRegistrationForOrganizer(handleRegistrationRequest.registrationId(),
                 handleRegistrationRequest.organizerId());
+
+        boolean hasMatches = matchRepository.existsByEditionId(registration.getEdition().getId());
+        if (hasMatches) {
+            throw new IllegalStateException("Cannot approve registration with existing matches.");
+        }
 
         long approved = registrationRepository.countByEditionIdAndStatus(registration.getEdition().getId(),
                 RegistrationStatus.APPROVED);
