@@ -57,6 +57,12 @@ public class Edition {
         return !moment.isBefore(startOfRegistration) && !moment.isAfter(endOfRegistration);
     }
 
+
+
+    public boolean isRegistrationClosed(LocalDateTime moment) {
+        return moment.isAfter(endOfRegistration);
+    }
+
     private static Organizer validatedOrganizer(Organizer organizer) {
         if (organizer == null) {
             throw new IllegalArgumentException("Organizer cannot be null.");
