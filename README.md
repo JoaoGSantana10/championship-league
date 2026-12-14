@@ -90,6 +90,7 @@ construtor e retornam os dados da entidade salva.
 | Cadastrar `Team` | `TeamRequest(name)` | `TeamResponse(id, name)` | Valida e salva o time |
 | Criar `Registration` | `RegistrationRequest(editionId, teamId)` | `RegistrationResponse(id, editionId, teamId, status)` | Confere entidades, período de inscrição e duplicidade; nova inscrição começa `PENDING` |
 | Aprovar ou rejeitar `Registration` | `HandleRegistrationRequest(registrationId, organizerId)` | `RegistrationResponse(id, editionId, teamId, status)` | Confere o organizador responsável; aprovação respeita o limite de vagas e cria uma `Standing` zerada; rejeição não cria classificação |
+| Validar geração do calendário | `CalendarGenerationRequest(organizerId, editionId)` | — | Confere responsável, encerramento das inscrições, ausência de partidas existentes e pelo menos dois times aprovados |
 
 As entidades `Organizer`, `League` e `Team` rejeitam nomes nulos, em branco ou com mais de 255 caracteres. A `Edition`
 exige datas não nulas, início do período de inscrição anterior ao fim, `seatLimit` positivo e referências válidas a
@@ -103,10 +104,16 @@ independentemente do status. Apenas o organizador associado à edição pode apr
 diretamente no pedido, portanto essa identificação não é autenticação: a proteção por token está planejada para uma
 etapa posterior.
 
+O calendário só pode ser validado para geração depois que o período de inscrição terminou, sem partidas já existentes
+e com pelo menos dois times aprovados. A existência de partidas também impede aprovar novas inscrições; rejeitar uma
+inscrição continua permitido. Essas condições estão implementadas no `CalendarService`, `RegistrationService`,
+`Edition` e `MatchRepository`, mas os confrontos e as rodadas ainda **não são gerados**. A mensagem do bloqueio de
+período também precisa distinguir inscrições ainda não iniciadas das que continuam abertas.
+
 `ResourceNotFoundException` representa recursos inexistentes e `NotAllowedException` representa falta de permissão.
 Conflitos de estado ainda usam `IllegalStateException`. Os códigos HTTP 404, 403 e 409 são os resultados planejados;
 como a camada HTTP e seu `@ExceptionHandler` ainda não existem, essas exceções ainda não são traduzidas em respostas
-HTTP. A geração do calendário, os fluxos de partidas e as consultas de classificação continuam pendentes.
+HTTP. A geração efetiva dos jogos, os fluxos de partidas e as consultas de classificação continuam pendentes.
 
 ### Relações principais
 
@@ -129,12 +136,12 @@ HTTP. A geração do calendário, os fluxos de partidas e as consultas de classi
 | Classificação | Concluída | `Standing` e tabela criados na migration V6 |
 | Partidas | Concluída | `Match` e tabela criados na migration V7 |
 | Repositórios | Concluída | 7 interfaces Spring Data JPA reconhecidas pela aplicação |
-| Regras de negócio | Em andamento | Etapa 4; 6 dos 14 casos de uso planejados implementados |
+| Regras de negócio | Em andamento | Etapa 4; 6 casos de uso completos e verificações de pré-condição do calendário implementadas |
 | API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** implementar a geração do calendário de pontos corridos (item 7), após definir se ela só pode ocorrer
-depois do encerramento das inscrições.
+**Próximo marco:** implementar a geração dos confrontos e rodadas do calendário de pontos corridos (item 7), incluindo
+a definição das datas e a persistência transacional dos jogos.
 
 ## Tecnologias e ferramentas
 
@@ -222,6 +229,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 <summary><strong>Semana 3 — regras de negócio</strong></summary>
 
 - [Inscrição, aprovação e rejeição — dia 15](docs/semana-3/dia-15/inscricao-aprovacao-e-rejeicao.md)
+- [Verificações da geração do calendário — dia 16](docs/semana-3/dia-16/verificacoes-geracao-calendario.md)
 
 </details>
 
