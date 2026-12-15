@@ -90,7 +90,7 @@ construtor e retornam os dados da entidade salva.
 | Cadastrar `Team` | `TeamRequest(name)` | `TeamResponse(id, name)` | Valida e salva o time |
 | Criar `Registration` | `RegistrationRequest(editionId, teamId)` | `RegistrationResponse(id, editionId, teamId, status)` | Confere entidades, período de inscrição e duplicidade; nova inscrição começa `PENDING` |
 | Aprovar ou rejeitar `Registration` | `HandleRegistrationRequest(registrationId, organizerId)` | `RegistrationResponse(id, editionId, teamId, status)` | Confere o organizador responsável; aprovação respeita o limite de vagas e cria uma `Standing` zerada; rejeição não cria classificação |
-| Validar geração do calendário | `CalendarGenerationRequest(organizerId, editionId)` | — | Confere responsável, encerramento das inscrições, ausência de partidas existentes e pelo menos dois times aprovados |
+| Gerar calendário de pontos corridos | `CalendarGenerationRequest(organizerId, editionId)` | — | Valida a edição e as inscrições e calcula confrontos em turno único; a criação e persistência dos `Match` ainda estão pendentes |
 
 As entidades `Organizer`, `League` e `Team` rejeitam nomes nulos, em branco ou com mais de 255 caracteres. A `Edition`
 exige datas não nulas, início do período de inscrição anterior ao fim, `seatLimit` positivo e referências válidas a
@@ -104,16 +104,18 @@ independentemente do status. Apenas o organizador associado à edição pode apr
 diretamente no pedido, portanto essa identificação não é autenticação: a proteção por token está planejada para uma
 etapa posterior.
 
-O calendário só pode ser validado para geração depois que o período de inscrição terminou, sem partidas já existentes
-e com pelo menos dois times aprovados. A existência de partidas também impede aprovar novas inscrições; rejeitar uma
-inscrição continua permitido. Essas condições estão implementadas no `CalendarService`, `RegistrationService`,
-`Edition` e `MatchRepository`, mas os confrontos e as rodadas ainda **não são gerados**. A mensagem do bloqueio de
-período também precisa distinguir inscrições ainda não iniciadas das que continuam abertas.
+O calendário só pode ser gerado depois que o período de inscrição terminou, sem partidas já existentes e com pelo menos
+dois times aprovados. A existência de partidas também impede aprovar novas inscrições; rejeitar uma inscrição continua
+permitido. Essas condições estão implementadas no `CalendarService`, `RegistrationService`, `Edition` e
+`MatchRepository`. O algoritmo de turno único já calcula confrontos e rodadas, incluindo folgas para quantidades
+ímpares de times e alternância de mando; ainda falta criar e persistir os `Match`, definir suas datas e garantir a
+gravação transacional. A mensagem do bloqueio de período também precisa distinguir inscrições ainda não iniciadas das
+que continuam abertas.
 
 `ResourceNotFoundException` representa recursos inexistentes e `NotAllowedException` representa falta de permissão.
 Conflitos de estado ainda usam `IllegalStateException`. Os códigos HTTP 404, 403 e 409 são os resultados planejados;
 como a camada HTTP e seu `@ExceptionHandler` ainda não existem, essas exceções ainda não são traduzidas em respostas
-HTTP. A geração efetiva dos jogos, os fluxos de partidas e as consultas de classificação continuam pendentes.
+HTTP. A criação e persistência dos jogos calculados, os fluxos de partidas e as consultas de classificação continuam pendentes.
 
 ### Relações principais
 
@@ -140,8 +142,8 @@ HTTP. A geração efetiva dos jogos, os fluxos de partidas e as consultas de cla
 | API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** implementar a geração dos confrontos e rodadas do calendário de pontos corridos (item 7), incluindo
-a definição das datas e a persistência transacional dos jogos.
+**Próximo marco:** criar e persistir os `Match` calculados pelo algoritmo de turno único, definir a política de datas,
+garantir atomicidade da geração e cobrir os casos pares e ímpares com testes.
 
 ## Tecnologias e ferramentas
 
@@ -230,6 +232,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 
 - [Inscrição, aprovação e rejeição — dia 15](docs/semana-3/dia-15/inscricao-aprovacao-e-rejeicao.md)
 - [Verificações da geração do calendário — dia 16](docs/semana-3/dia-16/verificacoes-geracao-calendario.md)
+- [Geração do calendário em turno único — dia 17](docs/semana-3/dia-17/geracao-calendario-turno-unico.md)
 
 </details>
 
