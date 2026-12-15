@@ -7,6 +7,8 @@ import com.github.joaogsantana10.championshipleague.domain.*;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class CalendarService {
@@ -40,5 +42,40 @@ public class CalendarService {
             throw new IllegalStateException("At least two approved teams are required to generate the calendar.");
         }
 
+        List<Registration> registrations = registrationRepository.findByEditionIdAndStatus(
+                edition.getId(), RegistrationStatus.APPROVED);
+
+        List<Team> teams = new ArrayList<>();
+        for (Registration registration : registrations){
+            teams.add(registration.getTeam());
+        }
+
+        if (teams.size() % 2 != 0){
+            teams.add(null);
+        }
+
+        int n = teams.size();
+
+        for (int matchDay = 1; matchDay < n; matchDay++) {
+
+            for (int i = 0; i < n / 2; i++){
+                Team homeTeam = teams.get(i);
+                Team awayTeam = teams.get(n - 1 - i);
+
+                if (homeTeam == null || awayTeam == null) {
+                    continue;
+                }
+
+                if (i == 0 && matchDay % 2 == 0){
+                    Team tempTeam = homeTeam;
+                    homeTeam = awayTeam;
+                    awayTeam = tempTeam;
+                }
+                // criar o match
+            }
+
+            Team lastTeam = teams.remove(n - 1);
+            teams.add(1, lastTeam);
+        }
     }
 }
