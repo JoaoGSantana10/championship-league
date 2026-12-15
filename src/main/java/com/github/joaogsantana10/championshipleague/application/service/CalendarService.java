@@ -1,6 +1,7 @@
 package com.github.joaogsantana10.championshipleague.application.service;
 
 import com.github.joaogsantana10.championshipleague.application.dto.input.CalendarGenerationRequest;
+import com.github.joaogsantana10.championshipleague.application.exception.BadRequestException;
 import com.github.joaogsantana10.championshipleague.application.exception.NotAllowedException;
 import com.github.joaogsantana10.championshipleague.application.exception.ResourceNotFoundException;
 import com.github.joaogsantana10.championshipleague.domain.*;
@@ -23,11 +24,18 @@ public class CalendarService {
     }
 
     public void generateCalendar(CalendarGenerationRequest calendarGenerationRequest) {
+        if (calendarGenerationRequest.firstMatchDate() == null || calendarGenerationRequest.matchIntervalDays() < 1) {
+            throw new BadRequestException("Invalid first match date or match interval days.");
+        }
+
         Edition edition = editionRepository.findById(calendarGenerationRequest.editionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Edition not found"));
 
         if (!edition.getOrganizer().getId().equals(calendarGenerationRequest.organizerId())) {
             throw new NotAllowedException("Organizer not authorized for this edition.");
+        }
+        if (!edition.isRegistrationClosed(calendarGenerationRequest.firstMatchDate())) {
+            throw new BadRequestException("Registration is not closed for the specified date.");
         }
         if (!edition.isRegistrationClosed(LocalDateTime.now())) {
             throw new IllegalStateException("Cannot generate calendar while registration is still open.");
@@ -57,6 +65,9 @@ public class CalendarService {
         int n = teams.size();
 
         for (int matchDay = 1; matchDay < n; matchDay++) {
+
+             LocalDateTime matchDate = calendarGenerationRequest.firstMatchDate()
+                     .plusDays((long) (matchDay - 1) * calendarGenerationRequest.matchIntervalDays());
 
             for (int i = 0; i < n / 2; i++){
                 Team homeTeam = teams.get(i);
