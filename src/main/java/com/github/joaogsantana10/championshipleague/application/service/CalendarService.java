@@ -6,6 +6,7 @@ import com.github.joaogsantana10.championshipleague.application.exception.NotAll
 import com.github.joaogsantana10.championshipleague.application.exception.ResourceNotFoundException;
 import com.github.joaogsantana10.championshipleague.domain.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -23,6 +24,7 @@ public class CalendarService {
         this.matchRepository = matchRepository;
     }
 
+    @Transactional
     public void generateCalendar(CalendarGenerationRequest calendarGenerationRequest) {
         if (calendarGenerationRequest.firstMatchDate() == null || calendarGenerationRequest.matchIntervalDays() < 1) {
             throw new BadRequestException("Invalid first match date or match interval days.");
@@ -64,6 +66,8 @@ public class CalendarService {
 
         int n = teams.size();
 
+        List<Match> matches = new ArrayList<>();
+
         for (int matchDay = 1; matchDay < n; matchDay++) {
 
              LocalDateTime matchDate = calendarGenerationRequest.firstMatchDate()
@@ -82,11 +86,13 @@ public class CalendarService {
                     homeTeam = awayTeam;
                     awayTeam = tempTeam;
                 }
-                // criar o match
+                Match match = new Match(edition, homeTeam, awayTeam, matchDay, matchDate);
+                matches.add(match);
             }
 
             Team lastTeam = teams.remove(n - 1);
             teams.add(1, lastTeam);
         }
+        matchRepository.saveAll(matches);
     }
 }
