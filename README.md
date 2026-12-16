@@ -90,7 +90,7 @@ construtor e retornam os dados da entidade salva.
 | Cadastrar `Team` | `TeamRequest(name)` | `TeamResponse(id, name)` | Valida e salva o time |
 | Criar `Registration` | `RegistrationRequest(editionId, teamId)` | `RegistrationResponse(id, editionId, teamId, status)` | Confere entidades, período de inscrição e duplicidade; nova inscrição começa `PENDING` |
 | Aprovar ou rejeitar `Registration` | `HandleRegistrationRequest(registrationId, organizerId)` | `RegistrationResponse(id, editionId, teamId, status)` | Confere o organizador responsável; aprovação respeita o limite de vagas e cria uma `Standing` zerada; rejeição não cria classificação |
-| Gerar calendário de pontos corridos | `CalendarGenerationRequest(organizerId, editionId, firstMatchDate, matchIntervalDays)` | — | Valida o pedido, a edição e as inscrições; calcula confrontos e a data de cada rodada em turno único; a criação e persistência dos `Match` ainda estão pendentes |
+| Gerar calendário de pontos corridos | `CalendarGenerationRequest(organizerId, editionId, firstMatchDate, matchIntervalDays)` | — | Valida o pedido, a edição e as inscrições; calcula confrontos e a data de cada rodada em turno único; cria e persiste os `Match` em uma transação |
 
 As entidades `Organizer`, `League` e `Team` rejeitam nomes nulos, em branco ou com mais de 255 caracteres. A `Edition`
 exige datas não nulas, início do período de inscrição anterior ao fim, `seatLimit` positivo e referências válidas a
@@ -108,9 +108,9 @@ O calendário só pode ser gerado depois que o período de inscrição terminou,
 dois times aprovados. A existência de partidas também impede aprovar novas inscrições; rejeitar uma inscrição continua
 permitido. Essas condições estão implementadas no `CalendarService`, `RegistrationService`, `Edition` e
 `MatchRepository`. O organizador informa a data do primeiro jogo e o intervalo entre rodadas; o algoritmo de turno único
-já calcula confrontos, rodadas e a data de cada rodada, incluindo folgas para quantidades ímpares de times e alternância
-de mando. Ainda falta criar e persistir os `Match` e garantir a gravação transacional. A mensagem do bloqueio de período
-também precisa distinguir inscrições ainda não iniciadas das que continuam abertas.
+calcula confrontos, rodadas e a data de cada rodada, incluindo folgas para quantidades ímpares de times e alternância
+de mando. Os `Match` são criados e persistidos em uma transação. A mensagem do bloqueio de período também precisa
+distinguir inscrições ainda não iniciadas das que continuam abertas.
 
 `ResourceNotFoundException` representa recursos inexistentes, `NotAllowedException` representa falta de permissão e
 `BadRequestException` representa dados de entrada inválidos. Conflitos de estado ainda usam `IllegalStateException`.
@@ -139,12 +139,12 @@ os fluxos de partidas e as consultas de classificação continuam pendentes.
 | Classificação | Concluída | `Standing` e tabela criados na migration V6 |
 | Partidas | Concluída | `Match` e tabela criados na migration V7 |
 | Repositórios | Concluída | 7 interfaces Spring Data JPA reconhecidas pela aplicação |
-| Regras de negócio | Em andamento | Etapa 4; 6 casos de uso completos e verificações de pré-condição do calendário implementadas |
+| Regras de negócio | Em andamento | Etapa 4; itens 1 a 7 concluídos, incluindo geração transacional do calendário |
 | API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** criar e persistir os `Match` calculados pelo algoritmo de turno único, garantir atomicidade da
-geração e cobrir os casos pares e ímpares com testes.
+**Próximo marco:** desenhar e implementar o registro de placar (item 8 da etapa 4); depois, corrigir placares,
+atualizar a classificação e concluir os demais casos de uso.
 
 ## Tecnologias e ferramentas
 
@@ -235,6 +235,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 - [Verificações da geração do calendário — dia 16](docs/semana-3/dia-16/verificacoes-geracao-calendario.md)
 - [Geração do calendário em turno único — dia 17](docs/semana-3/dia-17/geracao-calendario-turno-unico.md)
 - [Datas do calendário e validações do `generateCalendar` — dia 18](docs/semana-3/dia-18/datas-calendario-validacoes-generate-calendar.md)
+- [Datas, transação e salvamento dos jogos do calendário — dia 19](docs/semana-3/dia-19/datas-transacao-e-salvamento-dos-jogos-do-calendario.md)
 
 </details>
 

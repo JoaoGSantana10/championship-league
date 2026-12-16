@@ -207,14 +207,11 @@ Testes de mesa: rodada 1 dá `0 * 7 = 0`; rodada 4 dá `3 * 7 = 21`. Os dois bat
 
 ---
 
-## 8. O que ainda falta (ponto de partida do dia 19)
+## 8. Continuação
 
-1. **Trocar o `7` do exemplo** pelo valor que o organizador mandou. Pense em qual campo do pedido carrega esse número.
-2. **Decidir em qual laço fica o cálculo da data.** Há o laço de fora (as rodadas) e o de dentro (os jogos de cada rodada). Pergunta guia: a data muda quando o `i` avança dentro da mesma rodada? E quantas vezes a conta seria repetida se ficasse no laço de dentro?
-3. **Criar e salvar os `Match`** no lugar de `// criar o match`, com `edition`, `homeTeam`, `awayTeam`, `matchDay` e `matchDate`. Pense em como salvar os jogos de uma só vez, em vez de um `save` por jogo.
-4. Lembrar do `@Transactional` para que, se algo falhar no meio, **nenhum** jogo fique salvo pela metade.
+As pendências do dia 18 foram concluídas no dia 19: a data de cada rodada usa o intervalo do pedido, o método é transacional e os `Match` são criados e gravados em um único `saveAll`. O item 7 da etapa 4 está fechado. O passo seguinte é desenhar o registro de placar (item 8), antes de começar a implementação.
 
-Pendências antigas que continuam: nomes definitivos das exceções de 409 (hoje `IllegalStateException`), dialeto SQL do IntelliJ, aprovações simultâneas podendo passar do `seatLimit`.
+Veja o registro completo em [Datas, transação e salvamento dos jogos do calendário — dia 19](../dia-19/datas-transacao-e-salvamento-dos-jogos-do-calendario.md).
 
 ---
 
