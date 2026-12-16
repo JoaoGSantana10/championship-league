@@ -515,10 +515,12 @@ O giro fica **dentro** do laço de fora e **fora** do laço de dentro: acontece 
 
 ---
 
-## 8. Ponto de partida do dia 18
+## 8. Continuação no dia 18
 
 1. Abrir o construtor do `Match` e a migration V7: o `matchDate` aceita `null`?
 2. Decidir: data marcada depois ou calculada automaticamente.
 3. Criar o `Match` no lugar de `// criar o match` e salvar.
 4. Pensar: se o quinto jogo falhar ao salvar, o que deve acontecer com os quatro primeiros?
 5. Apagar o `MainTest` (está em `src/main/java`) e fazer o commit.
+
+As decisões sobre a origem das datas, as novas validações e o cálculo da data de cada rodada estão registradas em [Datas do calendário e validações do `generateCalendar` — dia 18](../dia-18/datas-calendario-validacoes-generate-calendar.md).
