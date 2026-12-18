@@ -18,21 +18,21 @@ public class MatchService {
         this.matchRepository = matchRepository;
     }
 
-    public MatchResultResponse registerMatchResult(MatchResultRequest request){
-        if (request.homeScore() == null || request.awayScore() == null) {
+    public MatchResultResponse registerMatchResult(MatchResultRequest matchResultRequest){
+        if (matchResultRequest.homeScore() == null || matchResultRequest.awayScore() == null) {
             throw new BadRequestException("Both home and away scores must be provided");
         }
-        if (request.homeScore() < 0 || request.awayScore() < 0) {
+        if (matchResultRequest.homeScore() < 0 || matchResultRequest.awayScore() < 0) {
             throw new BadRequestException("Scores cannot be negative");
         }
-        if (request.matchId() == null || request.organizerId() == null) {
+        if (matchResultRequest.matchId() == null || matchResultRequest.organizerId() == null) {
             throw new BadRequestException("Match ID and Organizer ID must be provided");
         }
 
-        Match match = matchRepository.findById(request.matchId())
+        Match match = matchRepository.findById(matchResultRequest.matchId())
                 .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
 
-        if (!match.getEdition().getOrganizer().getId().equals(request.organizerId())){
+        if (!match.getEdition().getOrganizer().getId().equals(matchResultRequest.organizerId())){
             throw new NotAllowedException("Organizer not authorized for this match");
         }
 
@@ -40,7 +40,7 @@ public class MatchService {
             throw new ConflictException("Match result has already been registered");
         }
 
-        match.defineMatchScore(request.homeScore(), request.awayScore());
+        match.defineMatchScore(matchResultRequest.homeScore(), matchResultRequest.awayScore());
         matchRepository.save(match);
 
         return new MatchResultResponse(
