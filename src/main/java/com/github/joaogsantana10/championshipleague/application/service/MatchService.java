@@ -1,6 +1,8 @@
 package com.github.joaogsantana10.championshipleague.application.service;
 
+import com.github.joaogsantana10.championshipleague.application.dto.input.CorrectMatchResultRequest;
 import com.github.joaogsantana10.championshipleague.application.dto.input.MatchResultRequest;
+import com.github.joaogsantana10.championshipleague.application.dto.output.CorrectMatchResultResponse;
 import com.github.joaogsantana10.championshipleague.application.dto.output.MatchResultResponse;
 import com.github.joaogsantana10.championshipleague.application.exception.BadRequestException;
 import com.github.joaogsantana10.championshipleague.application.exception.ConflictException;
@@ -44,6 +46,43 @@ public class MatchService {
         matchRepository.save(match);
 
         return new MatchResultResponse(
+                match.getId(),
+                match.getEdition().getId(),
+                match.getHomeTeam().getId(),
+                match.getAwayTeam().getId(),
+                match.getHomeScore(),
+                match.getAwayScore(),
+                match.getMatchDay(),
+                match.getMatchDate()
+        );
+    }
+
+    public CorrectMatchResultResponse correctMatchResult(CorrectMatchResultRequest correctMatchResultRequest) {
+        if (correctMatchResultRequest.homeScore() == null || correctMatchResultRequest.awayScore() == null) {
+            throw new BadRequestException("Both home and away scores must be provided");
+        }
+        if (correctMatchResultRequest.homeScore() < 0 || correctMatchResultRequest.awayScore() < 0) {
+            throw new BadRequestException("Scores cannot be negative");
+        }
+        if (correctMatchResultRequest.matchId() == null || correctMatchResultRequest.organizerId() == null) {
+            throw new BadRequestException("Match ID and Organizer ID must be provided");
+        }
+
+        Match match = matchRepository.findById(correctMatchResultRequest.matchId())
+                .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+
+        if (!match.getEdition().getOrganizer().getId().equals(correctMatchResultRequest.organizerId())) {
+            throw new NotAllowedException("Organizer not authorized for this match");
+        }
+
+        if (!match.isScoreDefined()){
+            throw new ConflictException("Match result has not been registered yet");
+        }
+
+        match.defineMatchScore(correctMatchResultRequest.homeScore(), correctMatchResultRequest.awayScore());
+        matchRepository.save(match);
+
+        return new CorrectMatchResultResponse(
                 match.getId(),
                 match.getEdition().getId(),
                 match.getHomeTeam().getId(),
