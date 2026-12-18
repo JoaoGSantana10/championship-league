@@ -47,7 +47,7 @@ planejado do MVP — nem todas estão disponíveis ainda.
 
 - Uma classificação só pode ser criada para uma inscrição aprovada.
 - A classificação mantém os números dos jogos; partidas e resultados são validados antes de alterar o estado.
-- Jogos ainda não disputados têm os dois placares vazios. Um resultado pode ser corrigido ou removido.
+- Jogos ainda não disputados têm os dois placares vazios. O organizador da edição pode registrar o resultado uma vez; um novo registro é recusado quando qualquer placar já está preenchido. A correção do resultado é o próximo caso de uso.
 - A dedução de pontos é armazenada como valor positivo; os pontos efetivos são **pontos dos jogos − dedução**.
 
 ## Arquitetura
@@ -91,6 +91,7 @@ construtor e retornam os dados da entidade salva.
 | Criar `Registration` | `RegistrationRequest(editionId, teamId)` | `RegistrationResponse(id, editionId, teamId, status)` | Confere entidades, período de inscrição e duplicidade; nova inscrição começa `PENDING` |
 | Aprovar ou rejeitar `Registration` | `HandleRegistrationRequest(registrationId, organizerId)` | `RegistrationResponse(id, editionId, teamId, status)` | Confere o organizador responsável; aprovação respeita o limite de vagas e cria uma `Standing` zerada; rejeição não cria classificação |
 | Gerar calendário de pontos corridos | `CalendarGenerationRequest(organizerId, editionId, firstMatchDate, matchIntervalDays)` | — | Valida o pedido, a edição e as inscrições; calcula confrontos e a data de cada rodada em turno único; cria e persiste os `Match` em uma transação |
+| Registrar placar | `MatchResultRequest(organizerId, matchId, homeScore, awayScore)` | `MatchResultResponse(matchId, editionId, homeTeamId, awayTeamId, homeScore, awayScore, matchDay, matchDate)` | Valida os dados, busca o jogo, confere o organizador da edição e recusa um placar já definido |
 
 As entidades `Organizer`, `League` e `Team` rejeitam nomes nulos, em branco ou com mais de 255 caracteres. A `Edition`
 exige datas não nulas, início do período de inscrição anterior ao fim, `seatLimit` positivo e referências válidas a
@@ -113,10 +114,11 @@ de mando. Os `Match` são criados e persistidos em uma transação. A mensagem d
 distinguir inscrições ainda não iniciadas das que continuam abertas.
 
 `ResourceNotFoundException` representa recursos inexistentes, `NotAllowedException` representa falta de permissão e
-`BadRequestException` representa dados de entrada inválidos. Conflitos de estado ainda usam `IllegalStateException`.
-Os códigos HTTP 404, 403, 400 e 409 são os resultados planejados; como a camada HTTP e seu `@ExceptionHandler` ainda
-não existem, essas exceções ainda não são traduzidas em respostas HTTP. A criação e persistência dos jogos calculados,
-os fluxos de partidas e as consultas de classificação continuam pendentes.
+`BadRequestException` representa dados de entrada inválidos. O registro de placar usa `ConflictException` quando o jogo
+já tem resultado; outros conflitos de estado ainda usam `IllegalStateException` e serão alinhados na etapa 5. Os códigos
+HTTP 404, 403, 400 e 409 são os resultados planejados; como a camada HTTP e seu `@ExceptionHandler` ainda não existem,
+essas exceções ainda não são traduzidas em respostas HTTP. Corrigir placares, atualizar e consultar a classificação e
+consultar jogos e inscrições ainda estão pendentes.
 
 ### Relações principais
 
@@ -139,12 +141,12 @@ os fluxos de partidas e as consultas de classificação continuam pendentes.
 | Classificação | Concluída | `Standing` e tabela criados na migration V6 |
 | Partidas | Concluída | `Match` e tabela criados na migration V7 |
 | Repositórios | Concluída | 7 interfaces Spring Data JPA reconhecidas pela aplicação |
-| Regras de negócio | Em andamento | Etapa 4; itens 1 a 7 concluídos, incluindo geração transacional do calendário |
+| Regras de negócio | Em andamento | Etapa 4; itens 1 a 8 concluídos, incluindo geração transacional do calendário e registro de placar |
 | API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** desenhar e implementar o registro de placar (item 8 da etapa 4); depois, corrigir placares,
-atualizar a classificação e concluir os demais casos de uso.
+**Próximo marco:** implementar a correção de placar (item 9 da etapa 4); depois, atualizar a classificação e
+concluir os demais casos de uso.
 
 ## Tecnologias e ferramentas
 
@@ -236,6 +238,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 - [Geração do calendário em turno único — dia 17](docs/semana-3/dia-17/geracao-calendario-turno-unico.md)
 - [Datas do calendário e validações do `generateCalendar` — dia 18](docs/semana-3/dia-18/datas-calendario-validacoes-generate-calendar.md)
 - [Datas, transação e salvamento dos jogos do calendário — dia 19](docs/semana-3/dia-19/datas-transacao-e-salvamento-dos-jogos-do-calendario.md)
+- [Registrar placar — dia 20](docs/semana-3/dia-20/registrar-placar.md)
 
 </details>
 
