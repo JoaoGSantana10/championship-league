@@ -61,8 +61,7 @@ public class Match {
         }
     }
 
-    public void defineScore(Integer homeScore, Integer awayScore) {
-        validateBothOrNoneScores(homeScore, awayScore);
+    public void defineMatchScore(Integer homeScore, Integer awayScore) {
         validateNonNegativeScores(homeScore, "Home score");
         validateNonNegativeScores(awayScore, "Away score");
 
@@ -70,16 +69,18 @@ public class Match {
         this.awayScore = awayScore;
     }
 
-    private static void validateBothOrNoneScores(Integer firstScore, Integer secondScore) {
-        if ((firstScore == null) != (secondScore == null)) {
-            throw new IllegalArgumentException("Both scores must be either null or non-null");
+    private static void validateNonNegativeScores(Integer value, String fieldName) {
+        if (value == null || value < 0) {
+            throw new IllegalArgumentException(fieldName + " cannot be null or negative");
         }
     }
 
-    private static void validateNonNegativeScores(Integer value, String fieldName) {
-        if (value != null && value < 0) {
-            throw new IllegalArgumentException(fieldName + " cannot be negative");
-        }
+    public boolean hasNoScore(){
+        return homeScore == null && awayScore == null;
+    }
+
+    public boolean isScoreDefined() {
+        return homeScore != null && awayScore != null;
     }
 
     private static Edition validatedEdition(Edition edition) {
