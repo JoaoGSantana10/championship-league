@@ -49,6 +49,11 @@ planejado do MVP — nem todas estão disponíveis ainda.
 - A classificação mantém os números dos jogos; partidas e resultados são validados antes de alterar o estado.
 - Jogos ainda não disputados têm os dois placares vazios. O organizador da edição pode registrar o resultado uma vez, somente quando o jogo não tem placar; a correção só é permitida quando já há um placar completo. Um jogo com apenas um dos placares preenchido não pode ser registrado nem corrigido.
 - A dedução de pontos é armazenada como valor positivo; os pontos efetivos são **pontos dos jogos − dedução**.
+- Quando um placar for registrado ou corrigido, a classificação será recalculada para os dois times do jogo.
+- O recalculo deverá zerar os contadores dos jogos e somar novamente todos os jogos disputados da edição e do time.
+  A dedução de pontos não entra nesse recálculo e continuará sendo aplicada separadamente.
+- As buscas necessárias já estão preparadas: `Registration` por edição e time, `Standing` por inscrição e
+  jogos disputados de uma edição para um time com `@Query` JPQL.
 
 ## Arquitetura
 
@@ -118,8 +123,9 @@ distinguir inscrições ainda não iniciadas das que continuam abertas.
 `BadRequestException` representa dados de entrada inválidos. O registro de placar usa `ConflictException` quando o jogo
 já tem resultado; outros conflitos de estado ainda usam `IllegalStateException` e serão alinhados na etapa 5. Os códigos
 HTTP 404, 403, 400 e 409 são os resultados planejados; como a camada HTTP e seu `@ExceptionHandler` ainda não existem,
-essas exceções ainda não são traduzidas em respostas HTTP. Atualizar e consultar a classificação e consultar jogos e
-inscrições ainda estão pendentes.
+essas exceções ainda não são traduzidas em respostas HTTP. O recalculo automático da classificação e os casos de uso de
+consulta ainda estão pendentes; as consultas de repositório necessárias para localizar inscrições, classificações e
+jogos do time já foram desenhadas e adicionadas.
 
 ### Relações principais
 
@@ -141,13 +147,13 @@ inscrições ainda estão pendentes.
 | Domínio e persistência | Concluída | Entidades principais concluídas; migrations Flyway V1–V7 aplicadas |
 | Classificação | Concluída | `Standing` e tabela criados na migration V6 |
 | Partidas | Concluída | `Match` e tabela criados na migration V7 |
-| Repositórios | Concluída | 7 interfaces Spring Data JPA reconhecidas pela aplicação |
-| Regras de negócio | Em andamento | Etapa 4; itens 1 a 9 concluídos, incluindo geração transacional do calendário, registro e correção de placar |
+| Repositórios | Concluída | 7 interfaces Spring Data JPA reconhecidas pela aplicação, incluindo buscas por inscrição, classificação e jogos disputados |
+| Regras de negócio | Em andamento | Etapa 4; itens 1 a 9 concluídos, registro e correção de placar prontos e desenho do recalculo da classificação concluído no dia 22 |
 | API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** atualizar a classificação (item 10 da etapa 4), recalculando-a após o registro ou a correção de
-placar; depois, concluir os demais casos de uso da etapa.
+**Próximo marco:** implementar o recalculo da classificação (item 10 da etapa 4), zerando os contadores dos jogos e
+somando novamente todos os jogos disputados após registrar ou corrigir um placar para os dois times envolvidos.
 
 ## Tecnologias e ferramentas
 
@@ -241,6 +247,13 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 - [Datas, transação e salvamento dos jogos do calendário — dia 19](docs/semana-3/dia-19/datas-transacao-e-salvamento-dos-jogos-do-calendario.md)
 - [Registrar placar — dia 20](docs/semana-3/dia-20/registrar-placar.md)
 - [Corrigir placar, DTOs próprios e ordem das verificações — dia 21](docs/semana-3/dia-21/corrigir-placar-dtos-e-ordem-das-verificacoes.md)
+
+</details>
+
+<details>
+<summary><strong>Semana 4 — recalculo e consultas</strong></summary>
+
+- [Recalculo da classificação e consulta dos jogos — dia 22](docs/semana-4/dia-22/recalculo-da-classificacao-e-consulta-dos-jogos.md)
 
 </details>
 
