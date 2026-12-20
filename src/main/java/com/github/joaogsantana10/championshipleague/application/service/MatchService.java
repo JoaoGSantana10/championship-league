@@ -10,16 +10,20 @@ import com.github.joaogsantana10.championshipleague.application.exception.NotAll
 import com.github.joaogsantana10.championshipleague.application.exception.ResourceNotFoundException;
 import com.github.joaogsantana10.championshipleague.domain.Match;
 import com.github.joaogsantana10.championshipleague.domain.MatchRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 @Service
 public class MatchService {
     private final MatchRepository matchRepository;
+    private final StandingService standingService;
 
-    public MatchService(MatchRepository matchRepository) {
+    public MatchService(MatchRepository matchRepository, StandingService standingService) {
         this.matchRepository = matchRepository;
+        this.standingService = standingService;
     }
 
+    @Transactional
     public MatchResultResponse registerMatchResult(MatchResultRequest matchResultRequest){
         if (matchResultRequest.homeScore() == null || matchResultRequest.awayScore() == null) {
             throw new BadRequestException("Both home and away scores must be provided");
@@ -44,6 +48,8 @@ public class MatchService {
 
         match.defineMatchScore(matchResultRequest.homeScore(), matchResultRequest.awayScore());
         matchRepository.save(match);
+        standingService.recalculateStanding(match.getEdition().getId(), match.getHomeTeam().getId());
+        standingService.recalculateStanding(match.getEdition().getId(), match.getAwayTeam().getId());
 
         return new MatchResultResponse(
                 match.getId(),
@@ -57,6 +63,7 @@ public class MatchService {
         );
     }
 
+    @Transactional
     public CorrectMatchResultResponse correctMatchResult(CorrectMatchResultRequest correctMatchResultRequest) {
         if (correctMatchResultRequest.homeScore() == null || correctMatchResultRequest.awayScore() == null) {
             throw new BadRequestException("Both home and away scores must be provided");
@@ -81,6 +88,8 @@ public class MatchService {
 
         match.defineMatchScore(correctMatchResultRequest.homeScore(), correctMatchResultRequest.awayScore());
         matchRepository.save(match);
+        standingService.recalculateStanding(match.getEdition().getId(), match.getHomeTeam().getId());
+        standingService.recalculateStanding(match.getEdition().getId(), match.getAwayTeam().getId());
 
         return new CorrectMatchResultResponse(
                 match.getId(),
