@@ -27,6 +27,8 @@ public class StandingService {
                 .orElseThrow(() -> new InternalServerErrorException("Standing not found for registrationId: "
                         + registration.getId()));
         List<Match> matches = matchRepository.findMatchesByEditionAndTeamAndScoreDefined(editionId, teamId);
+        standing.recalculate(matches);
+        standingRepository.save(standing);
     }
 
 }
