@@ -5,6 +5,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -87,6 +88,43 @@ public class Standing {
 
     public void correctPointsDeduction(int newPointsDeduction) {
         this.pointsDeduction = validatedNonNegative(newPointsDeduction, "New points deduction");
+    }
+
+    public void recalculate(List<Match> matches) {
+        UUID registrationTeamId = registration.getTeam().getId();
+        int totalPoints = 0;
+        int totalWins = 0;
+        int totalDraws = 0;
+        int totalLosses = 0;
+        int totalGoalsFor = 0;
+        int totalGoalsAgainst = 0;
+
+        for (Match match : matches) {
+            int matchGoalsFor;
+            int matchGoalsAgainst;
+
+            if (registrationTeamId.equals(match.getHomeTeam().getId())) {
+                matchGoalsFor = match.getHomeScore();
+                matchGoalsAgainst = match.getAwayScore();
+            } else {
+                matchGoalsFor = match.getAwayScore();
+                matchGoalsAgainst = match.getHomeScore();
+            }
+
+            totalGoalsFor += matchGoalsFor;
+            totalGoalsAgainst += matchGoalsAgainst;
+
+            if (matchGoalsFor > matchGoalsAgainst) {
+                totalWins++;
+                totalPoints += 3;
+            } else if (matchGoalsFor == matchGoalsAgainst) {
+                totalDraws++;
+                totalPoints+= 1;
+            } else {
+                totalLosses++;
+            }
+        }
+        updateStanding(totalPoints, totalWins, totalDraws, totalLosses, totalGoalsFor, totalGoalsAgainst);
     }
 
     private int validatedPositive(int value, String fieldName) {
