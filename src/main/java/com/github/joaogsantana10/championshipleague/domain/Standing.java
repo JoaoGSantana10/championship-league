@@ -127,6 +127,10 @@ public class Standing {
         updateStanding(totalPoints, totalWins, totalDraws, totalLosses, totalGoalsFor, totalGoalsAgainst);
     }
 
+    public int pointsTotalAfterDeduction() {
+        return points - pointsDeduction;
+    }
+
     private int validatedPositive(int value, String fieldName) {
         if (value <= 0) {
             throw new IllegalArgumentException(fieldName + " must be greater than zero.");
