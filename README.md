@@ -49,9 +49,9 @@ planejado do MVP — nem todas estão disponíveis ainda.
 - A classificação mantém os números dos jogos; partidas e resultados são validados antes de alterar o estado.
 - Jogos ainda não disputados têm os dois placares vazios. O organizador da edição pode registrar o resultado uma vez, somente quando o jogo não tem placar; a correção só é permitida quando já há um placar completo. Um jogo com apenas um dos placares preenchido não pode ser registrado nem corrigido.
 - A dedução de pontos é armazenada como valor positivo; os pontos efetivos são **pontos dos jogos − dedução**.
-- Quando um placar for registrado ou corrigido, a classificação será recalculada para os dois times do jogo.
-- O recalculo deverá zerar os contadores dos jogos e somar novamente todos os jogos disputados da edição e do time.
-  A dedução de pontos não entra nesse recálculo e continuará sendo aplicada separadamente.
+- Quando um placar é registrado ou corrigido, a classificação dos dois times do jogo é recalculada do zero com base
+  em todos os jogos disputados da edição e do time. O processo atualiza pontos, resultados, gols e jogos disputados.
+  A dedução de pontos não entra nesse recálculo e continua sendo aplicada separadamente.
 - As buscas necessárias já estão preparadas: `Registration` por edição e time, `Standing` por inscrição e
   jogos disputados de uma edição para um time com `@Query` JPQL.
 
@@ -96,8 +96,8 @@ construtor e retornam os dados da entidade salva.
 | Criar `Registration` | `RegistrationRequest(editionId, teamId)` | `RegistrationResponse(id, editionId, teamId, status)` | Confere entidades, período de inscrição e duplicidade; nova inscrição começa `PENDING` |
 | Aprovar ou rejeitar `Registration` | `HandleRegistrationRequest(registrationId, organizerId)` | `RegistrationResponse(id, editionId, teamId, status)` | Confere o organizador responsável; aprovação respeita o limite de vagas e cria uma `Standing` zerada; rejeição não cria classificação |
 | Gerar calendário de pontos corridos | `CalendarGenerationRequest(organizerId, editionId, firstMatchDate, matchIntervalDays)` | — | Valida o pedido, a edição e as inscrições; calcula confrontos e a data de cada rodada em turno único; cria e persiste os `Match` em uma transação |
-| Registrar placar | `MatchResultRequest(organizerId, matchId, homeScore, awayScore)` | `MatchResultResponse(matchId, editionId, homeTeamId, awayTeamId, homeScore, awayScore, matchDay, matchDate)` | Valida os dados, busca o jogo, confere o organizador da edição e recusa um placar já definido |
-| Corrigir placar | `CorrectMatchResultRequest(matchId, organizerId, homeScore, awayScore)` | `CorrectMatchResultResponse(id, editionId, homeTeamId, awayTeamId, homeScore, awayScore, matchDay, matchDate)` | Valida os dados, busca o jogo, confere a permissão antes do estado e só corrige um placar completo já registrado |
+| Registrar placar | `MatchResultRequest(organizerId, matchId, homeScore, awayScore)` | `MatchResultResponse(matchId, editionId, homeTeamId, awayTeamId, homeScore, awayScore, matchDay, matchDate)` | Valida os dados, busca o jogo, confere o organizador da edição, recusa um placar já definido e recalcula a classificação dos dois times |
+| Corrigir placar | `CorrectMatchResultRequest(matchId, organizerId, homeScore, awayScore)` | `CorrectMatchResultResponse(id, editionId, homeTeamId, awayTeamId, homeScore, awayScore, matchDay, matchDate)` | Valida os dados, busca o jogo, confere a permissão antes do estado, só corrige um placar completo já registrado e recalcula a classificação dos dois times |
 
 As entidades `Organizer`, `League` e `Team` rejeitam nomes nulos, em branco ou com mais de 255 caracteres. A `Edition`
 exige datas não nulas, início do período de inscrição anterior ao fim, `seatLimit` positivo e referências válidas a
@@ -120,12 +120,12 @@ de mando. Os `Match` são criados e persistidos em uma transação. A mensagem d
 distinguir inscrições ainda não iniciadas das que continuam abertas.
 
 `ResourceNotFoundException` representa recursos inexistentes, `NotAllowedException` representa falta de permissão e
-`BadRequestException` representa dados de entrada inválidos. O registro de placar usa `ConflictException` quando o jogo
-já tem resultado; outros conflitos de estado ainda usam `IllegalStateException` e serão alinhados na etapa 5. Os códigos
-HTTP 404, 403, 400 e 409 são os resultados planejados; como a camada HTTP e seu `@ExceptionHandler` ainda não existem,
-essas exceções ainda não são traduzidas em respostas HTTP. O recalculo automático da classificação e os casos de uso de
-consulta ainda estão pendentes; as consultas de repositório necessárias para localizar inscrições, classificações e
-jogos do time já foram desenhadas e adicionadas.
+`BadRequestException` representa dados de entrada inválidos. O registro e a correção de placar usam `ConflictException`
+para conflitos de estado. Os códigos HTTP 404, 403, 400 e 409 são os resultados planejados; como a camada HTTP e seu
+`@ExceptionHandler` ainda não existem, essas exceções ainda não são traduzidas em respostas HTTP. O recálculo automático
+da classificação já está implementado: depois de registrar ou corrigir um placar, `MatchService` recalcula as
+classificações dos dois times dentro da mesma transação. Os casos de uso de consulta ainda estão pendentes; as consultas
+de repositório necessárias para localizar inscrições, classificações e jogos do time já foram adicionadas.
 
 ### Relações principais
 
@@ -148,12 +148,11 @@ jogos do time já foram desenhadas e adicionadas.
 | Classificação | Concluída | `Standing` e tabela criados na migration V6 |
 | Partidas | Concluída | `Match` e tabela criados na migration V7 |
 | Repositórios | Concluída | 7 interfaces Spring Data JPA reconhecidas pela aplicação, incluindo buscas por inscrição, classificação e jogos disputados |
-| Regras de negócio | Em andamento | Etapa 4; itens 1 a 9 concluídos, registro e correção de placar prontos e desenho do recalculo da classificação concluído no dia 22 |
+| Regras de negócio | Em andamento | Etapa 4; itens 1 a 10 concluídos, incluindo o recálculo completo da classificação após registrar ou corrigir placares |
 | API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** implementar o recalculo da classificação (item 10 da etapa 4), zerando os contadores dos jogos e
-somando novamente todos os jogos disputados após registrar ou corrigir um placar para os dois times envolvidos.
+**Próximo marco:** avançar nos itens restantes da etapa 4, incluindo os casos de uso de consulta.
 
 ## Tecnologias e ferramentas
 
@@ -254,6 +253,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 <summary><strong>Semana 4 — recalculo e consultas</strong></summary>
 
 - [Recalculo da classificação e consulta dos jogos — dia 22](docs/semana-4/dia-22/recalculo-da-classificacao-e-consulta-dos-jogos.md)
+- [Recalculo completo da classificação — dia 23](docs/semana-4/dia-23/recalculo-completo-da-classificacao.md)
 
 </details>
 
