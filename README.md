@@ -98,6 +98,8 @@ construtor e retornam os dados da entidade salva.
 | Gerar calendário de pontos corridos | `CalendarGenerationRequest(organizerId, editionId, firstMatchDate, matchIntervalDays)` | — | Valida o pedido, a edição e as inscrições; calcula confrontos e a data de cada rodada em turno único; cria e persiste os `Match` em uma transação |
 | Registrar placar | `MatchResultRequest(organizerId, matchId, homeScore, awayScore)` | `MatchResultResponse(matchId, editionId, homeTeamId, awayTeamId, homeScore, awayScore, matchDay, matchDate)` | Valida os dados, busca o jogo, confere o organizador da edição, recusa um placar já definido e recalcula a classificação dos dois times |
 | Corrigir placar | `CorrectMatchResultRequest(matchId, organizerId, homeScore, awayScore)` | `CorrectMatchResultResponse(id, editionId, homeTeamId, awayTeamId, homeScore, awayScore, matchDay, matchDate)` | Valida os dados, busca o jogo, confere a permissão antes do estado, só corrige um placar completo já registrado e recalcula a classificação dos dois times |
+| Aplicar dedução de pontos | `HandlePointsDeductionRequest(editionId, teamId, organizerId, pointsDeduction)` | `HandlePointsDeductionResponse(editionId, teamId, pointsDeduction, pointsTotalAfterDeduction)` | Confere a inscrição, a classificação e o organizador; exige dedução positiva e soma o valor informado à punição atual |
+| Corrigir dedução de pontos | `HandlePointsDeductionRequest(editionId, teamId, organizerId, pointsDeduction)` | `HandlePointsDeductionResponse(editionId, teamId, pointsDeduction, pointsTotalAfterDeduction)` | Confere a inscrição, a classificação e o organizador; aceita valor não negativo e substitui a punição atual |
 
 As entidades `Organizer`, `League` e `Team` rejeitam nomes nulos, em branco ou com mais de 255 caracteres. A `Edition`
 exige datas não nulas, início do período de inscrição anterior ao fim, `seatLimit` positivo e referências válidas a
@@ -125,7 +127,10 @@ para conflitos de estado. Os códigos HTTP 404, 403, 400 e 409 são os resultado
 `@ExceptionHandler` ainda não existem, essas exceções ainda não são traduzidas em respostas HTTP. O recálculo automático
 da classificação já está implementado: depois de registrar ou corrigir um placar, `MatchService` recalcula as
 classificações dos dois times dentro da mesma transação. Os casos de uso de consulta ainda estão pendentes; as consultas
-de repositório necessárias para localizar inscrições, classificações e jogos do time já foram adicionadas.
+de repositório necessárias para localizar inscrições, classificações e jogos do time já foram adicionadas. A aplicação
+e a correção de deduções também estão implementadas: a primeira soma uma dedução positiva, enquanto a segunda substitui
+o valor e aceita zero para remover a punição. Ambas verificam o organizador antes de buscar a classificação e retornam
+a dedução acumulada e o total de pontos após a dedução.
 
 ### Relações principais
 
@@ -148,11 +153,11 @@ de repositório necessárias para localizar inscrições, classificações e jog
 | Classificação | Concluída | `Standing` e tabela criados na migration V6 |
 | Partidas | Concluída | `Match` e tabela criados na migration V7 |
 | Repositórios | Concluída | 7 interfaces Spring Data JPA reconhecidas pela aplicação, incluindo buscas por inscrição, classificação e jogos disputados |
-| Regras de negócio | Em andamento | Etapa 4; itens 1 a 10 concluídos, incluindo o recálculo completo da classificação após registrar ou corrigir placares |
+| Regras de negócio | Em andamento | Etapa 4; itens 1 a 11 concluídos, incluindo o recálculo da classificação e a aplicação ou correção de deduções de pontos |
 | API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** avançar nos itens restantes da etapa 4, incluindo os casos de uso de consulta.
+**Próximo marco:** implementar a consulta da classificação (item 12 da etapa 4).
 
 ## Tecnologias e ferramentas
 
@@ -254,6 +259,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 
 - [Recalculo da classificação e consulta dos jogos — dia 22](docs/semana-4/dia-22/recalculo-da-classificacao-e-consulta-dos-jogos.md)
 - [Recalculo completo da classificação — dia 23](docs/semana-4/dia-23/recalculo-completo-da-classificacao.md)
+- [Aplicar e corrigir dedução de pontos — dia 24](docs/semana-4/dia-24/aplicar-e-corrigir-deducao-de-pontos.md)
 
 </details>
 
