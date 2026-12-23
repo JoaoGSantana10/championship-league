@@ -126,10 +126,10 @@ distinguir inscrições ainda não iniciadas das que continuam abertas.
 para conflitos de estado. Os códigos HTTP 404, 403, 400 e 409 são os resultados planejados; como a camada HTTP e seu
 `@ExceptionHandler` ainda não existem, essas exceções ainda não são traduzidas em respostas HTTP. O recálculo automático
 da classificação já está implementado: depois de registrar ou corrigir um placar, `MatchService` recalcula as
-classificações dos dois times dentro da mesma transação. Os casos de uso de consulta ainda estão pendentes; as consultas
-de repositório necessárias para localizar inscrições, classificações e jogos do time já foram adicionadas. A aplicação
-e a correção de deduções também estão implementadas: a primeira soma uma dedução positiva, enquanto a segunda substitui
-o valor e aceita zero para remover a punição. Ambas verificam o organizador antes de buscar a classificação e retornam
+classificações dos dois times dentro da mesma transação. Os casos de uso de consulta da edição estão implementados para
+classificação, jogos e inscrições. A aplicação e a correção de deduções também estão implementadas: a primeira soma uma
+dedução positiva, enquanto a segunda substitui o valor e aceita zero para remover a punição. Ambas verificam o
+organizador antes de buscar a classificação e retornam
 a dedução acumulada e o total de pontos após a dedução.
 
 ### Relações principais
@@ -153,11 +153,11 @@ a dedução acumulada e o total de pontos após a dedução.
 | Classificação | Concluída | `Standing` e tabela criados na migration V6 |
 | Partidas | Concluída | `Match` e tabela criados na migration V7 |
 | Repositórios | Concluída | 7 interfaces Spring Data JPA reconhecidas pela aplicação, incluindo buscas por inscrição, classificação e jogos disputados |
-| Regras de negócio | Em andamento | Etapa 4; itens 1 a 11 concluídos, incluindo o recálculo da classificação e a aplicação ou correção de deduções de pontos |
+| Regras de negócio | Concluída | Etapa 4; os 14 casos de uso estão implementados |
 | API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** implementar a consulta da classificação (item 12 da etapa 4).
+**Próximo marco:** avançar para a etapa 5 e mapear as exceções para respostas HTTP.
 
 ## Tecnologias e ferramentas
 
@@ -261,6 +261,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 - [Recalculo completo da classificação — dia 23](docs/semana-4/dia-23/recalculo-completo-da-classificacao.md)
 - [Aplicar e corrigir dedução de pontos — dia 24](docs/semana-4/dia-24/aplicar-e-corrigir-deducao-de-pontos.md)
 - [Consulta da classificação (desenho) — dia 25](docs/semana-4/dia-25/consulta-da-classificacao-desenho.md)
+- [Consultas da edição (itens 12, 13 e 14) — dia 26](docs/semana-4/dia-26/consultas-da-edicao-itens-12-13-14.md)
 
 </details>
 
