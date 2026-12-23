@@ -2,27 +2,31 @@ package com.github.joaogsantana10.championshipleague.application.service;
 
 import com.github.joaogsantana10.championshipleague.application.dto.input.HandlePointsDeductionRequest;
 import com.github.joaogsantana10.championshipleague.application.dto.output.HandlePointsDeductionResponse;
+import com.github.joaogsantana10.championshipleague.application.dto.output.StandingResponse;
 import com.github.joaogsantana10.championshipleague.application.exception.BadRequestException;
 import com.github.joaogsantana10.championshipleague.application.exception.InternalServerErrorException;
 import com.github.joaogsantana10.championshipleague.application.exception.NotAllowedException;
 import com.github.joaogsantana10.championshipleague.application.exception.ResourceNotFoundException;
 import com.github.joaogsantana10.championshipleague.domain.*;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class StandingService {
     private final RegistrationRepository registrationRepository;
     private final StandingRepository standingRepository;
     private final MatchRepository matchRepository;
+    private final EditionRepository editionRepository;
 
     public StandingService(RegistrationRepository registrationRepository, StandingRepository standingRepository,
-                           MatchRepository matchRepository) {
+                           MatchRepository matchRepository, EditionRepository editionRepository) {
         this.registrationRepository = registrationRepository;
         this.standingRepository = standingRepository;
         this.matchRepository = matchRepository;
+        this.editionRepository = editionRepository;
     }
 
     public void recalculateStanding(UUID editionId, UUID teamId) {
@@ -90,5 +94,45 @@ public class StandingService {
                 standing.getPointsDeduction(),
                 standing.pointsTotalAfterDeduction()
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<StandingResponse> findStandingsByEdition(UUID editionId) {
+        if (editionId == null) {
+            throw new BadRequestException("Edition ID must not be null.");
+        }
+        editionRepository.findById(editionId)
+         .orElseThrow(() -> new ResourceNotFoundException("No edition found for editionId: " + editionId));
+
+        List<Standing> standings = new ArrayList<>(standingRepository.findByRegistrationEditionId(editionId));
+
+        standings.sort(Comparator
+                .comparing(Standing::pointsTotalAfterDeduction, Comparator.reverseOrder())
+                .thenComparing(Standing::getWins, Comparator.reverseOrder())
+                .thenComparing(Standing::goalDifference, Comparator.reverseOrder())
+                .thenComparing(Standing::getGoalsFor, Comparator.reverseOrder())
+                .thenComparing(t -> t.getRegistration().getTeam().getName(), String.CASE_INSENSITIVE_ORDER));
+
+        return createRankedStandings(standings);
+    }
+
+    private static @NonNull List<StandingResponse> createRankedStandings(List<Standing> standings) {
+        List<StandingResponse> rankedStandings = new ArrayList<>();
+        for (int i = 0; i < standings.size(); i++) {
+            Standing standing = standings.get(i);
+            rankedStandings.add(new  StandingResponse(
+                    standing.getRegistration().getTeam().getName(),
+                    standing.getWins(),
+                    standing.getDraws(),
+                    standing.getLosses(),
+                    standing.getGoalsFor(),
+                    standing.getGoalsAgainst(),
+                    standing.getPointsDeduction(),
+                    standing.pointsTotalAfterDeduction(),
+                    standing.goalDifference(),
+                    i + 1
+            ));
+        }
+        return rankedStandings;
     }
 }
