@@ -260,6 +260,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 - [Recalculo da classificação e consulta dos jogos — dia 22](docs/semana-4/dia-22/recalculo-da-classificacao-e-consulta-dos-jogos.md)
 - [Recalculo completo da classificação — dia 23](docs/semana-4/dia-23/recalculo-completo-da-classificacao.md)
 - [Aplicar e corrigir dedução de pontos — dia 24](docs/semana-4/dia-24/aplicar-e-corrigir-deducao-de-pontos.md)
+- [Consulta da classificação (desenho) — dia 25](docs/semana-4/dia-25/consulta-da-classificacao-desenho.md)
 
 </details>
 
