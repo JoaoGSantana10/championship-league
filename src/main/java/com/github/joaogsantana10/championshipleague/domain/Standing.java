@@ -131,6 +131,10 @@ public class Standing {
         return points - pointsDeduction;
     }
 
+    public int goalDifference() {
+        return goalsFor - goalsAgainst;
+    }
+
     private int validatedPositive(int value, String fieldName) {
         if (value <= 0) {
             throw new IllegalArgumentException(fieldName + " must be greater than zero.");
