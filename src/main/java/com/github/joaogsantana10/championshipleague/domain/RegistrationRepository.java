@@ -11,4 +11,5 @@ public interface RegistrationRepository extends JpaRepository<Registration, UUID
     long countByEditionIdAndStatus(UUID editionId, RegistrationStatus status);
     List<Registration> findByEditionIdAndStatus(UUID editionId, RegistrationStatus status);
     Optional<Registration> findByEditionIdAndTeamId(UUID editionId, UUID teamId);
+    List<Registration> findByEditionIdOrderByStatusAscTeamNameAsc(UUID editionId);
 }
