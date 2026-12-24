@@ -5,6 +5,7 @@ import com.github.joaogsantana10.championshipleague.application.dto.input.Regist
 import com.github.joaogsantana10.championshipleague.application.dto.output.EditionRegistrationResponse;
 import com.github.joaogsantana10.championshipleague.application.dto.output.RegistrationResponse;
 import com.github.joaogsantana10.championshipleague.application.exception.BadRequestException;
+import com.github.joaogsantana10.championshipleague.application.exception.ConflictException;
 import com.github.joaogsantana10.championshipleague.application.exception.NotAllowedException;
 import com.github.joaogsantana10.championshipleague.application.exception.ResourceNotFoundException;
 import com.github.joaogsantana10.championshipleague.domain.*;
@@ -40,11 +41,11 @@ public class RegistrationService {
         Team team = teamRepository.findById(registrationRequest.teamId())
                 .orElseThrow(() -> new ResourceNotFoundException("Team not found"));
         if (!edition.isRegistrationOpen(LocalDateTime.now())) {
-            throw new IllegalStateException("Registration is closed for this edition.");
+            throw new ConflictException("Registration is closed for this edition.");
         }
         if (registrationRepository.existsByEditionIdAndTeamId(registrationRequest.editionId(),
                 registrationRequest.teamId())) {
-            throw new IllegalStateException("Team is already registered for this edition.");
+            throw new ConflictException("Team is already registered for this edition.");
         }
         Registration registration = new Registration(edition, team);
         Registration savedRegistration = registrationRepository.save(registration);
@@ -69,13 +70,13 @@ public class RegistrationService {
 
         boolean hasMatches = matchRepository.existsByEditionId(registration.getEdition().getId());
         if (hasMatches) {
-            throw new IllegalStateException("Cannot approve registration with existing matches.");
+            throw new ConflictException("Cannot approve registration with existing matches.");
         }
 
         long approved = registrationRepository.countByEditionIdAndStatus(registration.getEdition().getId(),
                 RegistrationStatus.APPROVED);
         if (approved >= registration.getEdition().getSeatLimit()) {
-            throw new IllegalStateException("Seat limit reached for this edition.");
+            throw new ConflictException("Seat limit reached for this edition.");
         }
 
         registration.approve();

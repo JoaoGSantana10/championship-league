@@ -2,6 +2,7 @@ package com.github.joaogsantana10.championshipleague.application.service;
 
 import com.github.joaogsantana10.championshipleague.application.dto.input.CalendarGenerationRequest;
 import com.github.joaogsantana10.championshipleague.application.exception.BadRequestException;
+import com.github.joaogsantana10.championshipleague.application.exception.ConflictException;
 import com.github.joaogsantana10.championshipleague.application.exception.NotAllowedException;
 import com.github.joaogsantana10.championshipleague.application.exception.ResourceNotFoundException;
 import com.github.joaogsantana10.championshipleague.domain.*;
@@ -40,16 +41,16 @@ public class CalendarService {
             throw new BadRequestException("Registration is not closed for the specified date.");
         }
         if (!edition.isRegistrationClosed(LocalDateTime.now())) {
-            throw new IllegalStateException("Cannot generate calendar while registration is still open.");
+            throw new ConflictException("Cannot generate calendar while registration is still open.");
         }
         boolean hasMatches = matchRepository.existsByEditionId(edition.getId());
         if (hasMatches) {
-            throw new IllegalStateException("Calendar has already been generated for this edition.");
+            throw new ConflictException("Calendar has already been generated for this edition.");
         }
         long approvedTeams = registrationRepository.countByEditionIdAndStatus(edition.getId(),
                 RegistrationStatus.APPROVED);
         if (approvedTeams < 2) {
-            throw new IllegalStateException("At least two approved teams are required to generate the calendar.");
+            throw new ConflictException("At least two approved teams are required to generate the calendar.");
         }
 
         List<Registration> registrations = registrationRepository.findByEditionIdAndStatus(
