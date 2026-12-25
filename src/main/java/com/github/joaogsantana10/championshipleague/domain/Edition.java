@@ -1,5 +1,6 @@
 package com.github.joaogsantana10.championshipleague.domain;
 
+import com.github.joaogsantana10.championshipleague.domain.exception.InvalidDataException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -46,10 +47,10 @@ public class Edition {
 
     private static void validateDates(LocalDateTime startOfRegistration, LocalDateTime endOfRegistration) {
         if (startOfRegistration == null || endOfRegistration == null) {
-            throw new IllegalArgumentException("Start and end of registration dates cannot be null.");
+            throw new InvalidDataException("Start and end of registration dates cannot be null.");
         }
         if (!startOfRegistration.isBefore(endOfRegistration)){
-            throw new IllegalArgumentException("Start of registration must be before end of registration.");
+            throw new InvalidDataException("Start of registration must be before end of registration.");
         }
     }
 
@@ -79,7 +80,7 @@ public class Edition {
 
     private static int validatedSeatLimit(int seatLimit){
         if (seatLimit <= 0) {
-            throw new IllegalArgumentException("Seat limit must be greater than zero.");
+            throw new InvalidDataException("Seat limit must be greater than zero.");
         }
         return seatLimit;
     }

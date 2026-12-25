@@ -1,5 +1,6 @@
 package com.github.joaogsantana10.championshipleague.domain;
 
+import com.github.joaogsantana10.championshipleague.domain.exception.InvalidDataException;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AccessLevel;
@@ -34,10 +35,10 @@ public class Organizer {
 
     private String validatedName(String name){
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Name cannot be null or blank");
+            throw new InvalidDataException("Name cannot be null or blank");
         }
         if (name.length() > MAX_NAME_LENGTH ) {
-            throw new IllegalArgumentException("Name cannot exceed " + MAX_NAME_LENGTH + " characters");
+            throw new InvalidDataException("Name cannot exceed " + MAX_NAME_LENGTH + " characters");
         }
         return name;
     }

@@ -1,5 +1,7 @@
 package com.github.joaogsantana10.championshipleague.domain;
 
+import com.github.joaogsantana10.championshipleague.domain.exception.InvalidDataException;
+import com.github.joaogsantana10.championshipleague.domain.exception.InvalidStateException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -60,7 +62,7 @@ public class Registration {
 
     private void ensurePending() {
         if (this.status != RegistrationStatus.PENDING) {
-            throw new IllegalStateException("Only pending registrations can be approved or rejected.");
+            throw new InvalidStateException("Only pending registrations can be approved or rejected.");
         }
     }
 
