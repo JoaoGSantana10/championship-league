@@ -36,6 +36,9 @@ public class RegistrationService {
     }
 
     public RegistrationResponse registerTeamInEdition(RegistrationRequest registrationRequest) {
+        if (registrationRequest.editionId() == null || registrationRequest.teamId() == null) {
+            throw new BadRequestException("Edition ID and Team ID cannot be null.");
+        }
         Edition edition = editionRepository.findById(registrationRequest.editionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Edition not found"));
         Team team = teamRepository.findById(registrationRequest.teamId())
@@ -54,6 +57,9 @@ public class RegistrationService {
     }
 
     private Registration findRegistrationForOrganizer(UUID registrationId, UUID organizerId) {
+        if (registrationId == null || organizerId == null) {
+            throw new BadRequestException("Registration ID and Organizer ID cannot be null.");
+        }
         Registration registration = registrationRepository.findById(registrationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Registration not found"));
         Organizer organizer = registration.getEdition().getOrganizer();
