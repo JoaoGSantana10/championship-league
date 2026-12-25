@@ -19,9 +19,9 @@ O Championship League é um backend em desenvolvimento para apoiar a organizaç�
 reunir o ciclo de uma competição: configurar uma edição, receber inscrições de times, registrar partidas e acompanhar
 resultados e classificação.
 
-O domínio, a persistência e os primeiros casos de uso já estão implementados. O foco atual é completar as regras de
-negócio antes de avançar para os fluxos HTTP. As funcionalidades descritas como objetivo abaixo representam o escopo
-planejado do MVP — nem todas estão disponíveis ainda.
+O domínio, a persistência e os 14 primeiros casos de uso já estão implementados. A etapa atual inicia a exposição do
+sistema pela API HTTP, começando pela organização das exceções que serão convertidas em respostas. As funcionalidades
+descritas como objetivo abaixo representam o escopo planejado do MVP — nem todas estão disponíveis ainda.
 
 ## Objetivo do MVP
 
@@ -71,19 +71,23 @@ src/main/java/.../
 │   │   └── output/                 # Responses devolvidos pelos casos de uso
 │   ├── exception/                  # Exceções da aplicação
 │   └── service/                    # Orquestração dos casos de uso
-└── domain/                         # Entidades, regras e repositórios
+└── domain/
+    ├── exception/                  # Exceções próprias do domínio
+    └── ...                         # Entidades, regras e repositórios
 
 src/main/resources/
 ├── application.properties          # Configuração da aplicação e conexão
 └── db/migration/                   # Histórico do esquema mantido pelo Flyway
 ```
 
-A camada HTTP (controllers e tratamento de erros para respostas HTTP) ainda não foi criada. Quando entrar, ela chamará
-os Services sem colocar regras de negócio nos controllers nem expor as entidades do domínio diretamente.
+A camada HTTP (controllers e tratamento de erros para respostas HTTP) ainda não foi criada. As exceções de domínio
+`InvalidDataException` e `InvalidStateException` separam dados inválidos e estados incompatíveis das exceções Java,
+preservando a independência do domínio em relação à aplicação. Quando a camada HTTP entrar, ela chamará os Services
+sem colocar regras de negócio nos controllers nem expor as entidades do domínio diretamente.
 
 ### Casos de uso implementados
 
-A etapa 4 (regras de negócio) está em andamento. Os primeiros casos de uso já têm `Service`, `Request` e `Response`;
+A etapa 4 (regras de negócio) está concluída, com 14 casos de uso. Eles têm `Service`, `Request` e `Response`;
 os DTOs são `record`s e carregam dados entre as camadas, enquanto os Services usam injeção de dependência por
 construtor e retornam os dados da entidade salva.
 
@@ -122,9 +126,11 @@ de mando. Os `Match` são criados e persistidos em uma transação. A mensagem d
 distinguir inscrições ainda não iniciadas das que continuam abertas.
 
 `ResourceNotFoundException` representa recursos inexistentes, `NotAllowedException` representa falta de permissão e
-`BadRequestException` representa dados de entrada inválidos. O registro e a correção de placar usam `ConflictException`
-para conflitos de estado. Os códigos HTTP 404, 403, 400 e 409 são os resultados planejados; como a camada HTTP e seu
-`@ExceptionHandler` ainda não existem, essas exceções ainda não são traduzidas em respostas HTTP. O recálculo automático
+`BadRequestException` representa dados de entrada inválidos identificados na aplicação. No domínio, `InvalidDataException`
+representa dados inválidos e `InvalidStateException` representa uma ação incompatível com o estado. O registro e a
+correção de placar usam `ConflictException` para conflitos de estado. Os códigos HTTP 404, 403, 400 e 409 são os
+resultados planejados; como a camada HTTP e seu `@ExceptionHandler` ainda não existem, essas exceções ainda não são
+traduzidas em respostas HTTP. O recálculo automático
 da classificação já está implementado: depois de registrar ou corrigir um placar, `MatchService` recalcula as
 classificações dos dois times dentro da mesma transação. Os casos de uso de consulta da edição estão implementados para
 classificação, jogos e inscrições. A aplicação e a correção de deduções também estão implementadas: a primeira soma uma
@@ -154,10 +160,10 @@ a dedução acumulada e o total de pontos após a dedução.
 | Partidas | Concluída | `Match` e tabela criados na migration V7 |
 | Repositórios | Concluída | 7 interfaces Spring Data JPA reconhecidas pela aplicação, incluindo buscas por inscrição, classificação e jogos disputados |
 | Regras de negócio | Concluída | Etapa 4; os 14 casos de uso estão implementados |
-| API HTTP | Planejada | Endpoints para expor os fluxos do campeonato |
+| API HTTP | Em andamento | Etapa 5 iniciada pela classificação das exceções; controllers e handler ainda pendentes |
 | Testes | Em evolução | Estrutura de testes configurada com JUnit e Spring Boot Test |
 
-**Próximo marco:** avançar para a etapa 5 e mapear as exceções para respostas HTTP.
+**Próximo marco:** concluir as verificações de exceções e criar os controllers e handlers, começando por `POST /organizers`.
 
 ## Tecnologias e ferramentas
 
@@ -262,6 +268,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 - [Aplicar e corrigir dedução de pontos — dia 24](docs/semana-4/dia-24/aplicar-e-corrigir-deducao-de-pontos.md)
 - [Consulta da classificação (desenho) — dia 25](docs/semana-4/dia-25/consulta-da-classificacao-desenho.md)
 - [Consultas da edição (itens 12, 13 e 14) — dia 26](docs/semana-4/dia-26/consultas-da-edicao-itens-12-13-14.md)
+- [Exceções de domínio e início da etapa 5 — dia 27](docs/semana-4/dia-27/excecoes-de-dominio-e-inicio-da-etapa-5.md)
 
 </details>
 
