@@ -273,6 +273,13 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 
 </details>
 
+<details>
+<summary><strong>Semana 5 — início em 27/12/2026</strong></summary>
+
+A semana 5 começa amanhã, 27/12/2026.
+
+</details>
+
 ---
 
 <div align="center">
