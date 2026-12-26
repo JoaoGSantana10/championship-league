@@ -1,5 +1,6 @@
 package com.github.joaogsantana10.championshipleague.domain;
 
+import com.github.joaogsantana10.championshipleague.domain.exception.InvalidDataException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -81,13 +82,17 @@ public class Standing {
     }
 
     public void applyPointsDeduction(int additionalPointsDeduction) {
-        int validatedAdditionalPointsDeduction = validatedPositive(additionalPointsDeduction,
-                "Additional points deduction");
-        this.pointsDeduction += validatedAdditionalPointsDeduction;
+        if (additionalPointsDeduction <= 0){
+            throw new InvalidDataException("Additional points deduction must be greater than zero.");
+        }
+        this.pointsDeduction += additionalPointsDeduction;
     }
 
     public void correctPointsDeduction(int newPointsDeduction) {
-        this.pointsDeduction = validatedNonNegative(newPointsDeduction, "New points deduction");
+        if (newPointsDeduction < 0) {
+            throw new InvalidDataException("Points deduction cannot be negative.");
+        }
+        this.pointsDeduction = newPointsDeduction;
     }
 
     public void recalculate(List<Match> matches) {
@@ -133,13 +138,6 @@ public class Standing {
 
     public int goalDifference() {
         return goalsFor - goalsAgainst;
-    }
-
-    private int validatedPositive(int value, String fieldName) {
-        if (value <= 0) {
-            throw new IllegalArgumentException(fieldName + " must be greater than zero.");
-        }
-        return value;
     }
 
     @Override
