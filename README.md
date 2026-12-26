@@ -269,6 +269,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 - [Consulta da classificação (desenho) — dia 25](docs/semana-4/dia-25/consulta-da-classificacao-desenho.md)
 - [Consultas da edição (itens 12, 13 e 14) — dia 26](docs/semana-4/dia-26/consultas-da-edicao-itens-12-13-14.md)
 - [Exceções de domínio e início da etapa 5 — dia 27](docs/semana-4/dia-27/excecoes-de-dominio-e-inicio-da-etapa-5.md)
+- [Classificação das exceções e desenho das respostas de erro — dia 28](docs/semana-4/dia-28/classificacao-das-excecoes-e-desenho-das-respostas-de-erro.md)
 
 </details>
 
