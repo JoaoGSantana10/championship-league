@@ -1,5 +1,6 @@
 package com.github.joaogsantana10.championshipleague.domain;
 
+import com.github.joaogsantana10.championshipleague.domain.exception.InvalidDataException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -71,7 +72,7 @@ public class Match {
 
     private static void validateNonNegativeScores(Integer value, String fieldName) {
         if (value == null || value < 0) {
-            throw new IllegalArgumentException(fieldName + " cannot be null or negative");
+            throw new InvalidDataException(fieldName + " cannot be null or negative");
         }
     }
 
