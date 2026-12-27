@@ -276,7 +276,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 <details>
 <summary><strong>Semana 5 — início em 27/12/2026</strong></summary>
 
-A semana 5 começa amanhã, 27/12/2026.
+- [Handler de erros e primeiro controller — dia 29](docs/semana-5/dia-29/handler-de-erros-e-primeiro-controller.md)
 
 </details>
 
