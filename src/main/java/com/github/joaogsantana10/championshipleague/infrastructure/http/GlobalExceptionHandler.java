@@ -3,6 +3,7 @@ package com.github.joaogsantana10.championshipleague.infrastructure.http;
 import com.github.joaogsantana10.championshipleague.application.exception.*;
 import com.github.joaogsantana10.championshipleague.domain.exception.InvalidDataException;
 import com.github.joaogsantana10.championshipleague.domain.exception.InvalidStateException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -10,6 +11,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.net.URI;
 import java.time.Instant;
 
 @RestControllerAdvice
@@ -17,36 +19,39 @@ public class GlobalExceptionHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    private ProblemDetail createProblemDetail(HttpStatus status, String detail) {
+    private ProblemDetail createProblemDetail(HttpStatus status, String detail, HttpServletRequest request) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, detail);
         problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setInstance(URI.create(request.getRequestURI()));
 
         return problemDetail;
     }
 
     @ExceptionHandler({BadRequestException.class, InvalidDataException.class})
-    public ProblemDetail handleBadRequestExceptions(Exception exception){
-        return createProblemDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    public ProblemDetail handleBadRequestExceptions(Exception exception, HttpServletRequest request) {
+        return createProblemDetail(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
 
     @ExceptionHandler(NotAllowedException.class)
-    public ProblemDetail handleNotAllowedException(NotAllowedException exception){
-        return createProblemDetail(HttpStatus.FORBIDDEN, exception.getMessage());
+    public ProblemDetail handleNotAllowedException(NotAllowedException exception, HttpServletRequest request) {
+        return createProblemDetail(HttpStatus.FORBIDDEN, exception.getMessage(), request);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ProblemDetail handleResourceNotFoundException(ResourceNotFoundException exception) {
-        return createProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    public ProblemDetail handleResourceNotFoundException(ResourceNotFoundException exception,
+                                                         HttpServletRequest request) {
+        return createProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage(), request);
     }
 
     @ExceptionHandler({ConflictException.class, InvalidStateException.class})
-    public ProblemDetail handleConflictExceptions(Exception exception){
-        return createProblemDetail(HttpStatus.CONFLICT, exception.getMessage());
+    public ProblemDetail handleConflictExceptions(Exception exception, HttpServletRequest request) {
+        return createProblemDetail(HttpStatus.CONFLICT, exception.getMessage(), request);
     }
 
     @ExceptionHandler({InternalServerErrorException.class, IllegalArgumentException.class})
-    public ProblemDetail handleInternalServerErrorExceptions(Exception exception){
+    public ProblemDetail handleInternalServerErrorExceptions(Exception exception, HttpServletRequest request){
         logger.error("Internal Server Error", exception);
-        return createProblemDetail(HttpStatus.INTERNAL_SERVER_ERROR, "An internal server error occurred.");
+        return createProblemDetail(HttpStatus.INTERNAL_SERVER_ERROR, "An internal server error occurred.",
+                request);
     }
 }
