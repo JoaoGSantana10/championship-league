@@ -1,4 +1,4 @@
-package com.github.joaogsantana10.championshipleague.infrastructure;
+package com.github.joaogsantana10.championshipleague.infrastructure.http;
 
 import com.github.joaogsantana10.championshipleague.application.exception.*;
 import com.github.joaogsantana10.championshipleague.domain.exception.InvalidDataException;
