@@ -277,6 +277,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 <summary><strong>Semana 5 — início em 27/12/2026</strong></summary>
 
 - [Handler de erros e primeiro controller — dia 29](docs/semana-5/dia-29/handler-de-erros-e-primeiro-controller.md)
+- [Endpoints e erros de requisição — dia 30](docs/semana-5/dia-30/endpoints-e-erros-de-requisicao.md)
 
 </details>
 
