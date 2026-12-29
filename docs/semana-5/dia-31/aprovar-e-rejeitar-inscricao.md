@@ -285,7 +285,7 @@ X-Organizer-Id: {{organizerId}}
 { "status": "APPROVED" }
 ```
 
-### 6.14 Aprovar com partidas já geradas (confirmar este teste)
+### 6.14 Aprovar com partidas já geradas
 
 Esperado: 409
 
