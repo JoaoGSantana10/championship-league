@@ -1,5 +1,6 @@
 package com.github.joaogsantana10.championshipleague.infrastructure.http;
 
+import com.github.joaogsantana10.championshipleague.application.dto.input.HandleRegistrationRequest;
 import com.github.joaogsantana10.championshipleague.application.dto.input.RegistrationRequest;
 import com.github.joaogsantana10.championshipleague.application.dto.output.RegistrationResponse;
 import com.github.joaogsantana10.championshipleague.application.service.RegistrationService;
@@ -27,5 +28,19 @@ public class RegistrationController {
                 teamId
         );
         return registrationService.registerTeamInEdition(request);
+    }
+
+    @PatchMapping("{registrationId}")
+    public RegistrationResponse updateRegistrationStatus(@PathVariable UUID editionId,
+                                                         @PathVariable UUID registrationId,
+                                                         @RequestHeader ("X-Organizer-Id") UUID organizerId,
+                                                         @RequestBody UpdateRegistrationStatusBody body) {
+        var request = new HandleRegistrationRequest(
+                registrationId,
+                organizerId,
+                editionId,
+                body.status()
+        );
+        return registrationService.changeStatus(request);
     }
 }
