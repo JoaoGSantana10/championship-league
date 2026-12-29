@@ -278,6 +278,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 
 - [Handler de erros e primeiro controller — dia 29](docs/semana-5/dia-29/handler-de-erros-e-primeiro-controller.md)
 - [Endpoints e erros de requisição — dia 30](docs/semana-5/dia-30/endpoints-e-erros-de-requisicao.md)
+- [Aprovar e rejeitar inscrição — dia 31](docs/semana-5/dia-31/aprovar-e-rejeitar-inscricao.md)
 
 </details>
 
