@@ -56,23 +56,25 @@ public class RegistrationService {
                 savedRegistration.getTeam().getId(), savedRegistration.getStatus());
     }
 
-    private Registration findRegistrationForOrganizer(UUID registrationId, UUID organizerId) {
-        if (registrationId == null || organizerId == null) {
-            throw new BadRequestException("Registration ID and Organizer ID cannot be null.");
+    private Registration findRegistrationForOrganizer(UUID registrationId, UUID organizerId, UUID editionId) {
+        if (registrationId == null || organizerId == null || editionId == null) {
+            throw new BadRequestException("Registration ID, Organizer ID, and Edition ID cannot be null.");
         }
         Registration registration = registrationRepository.findById(registrationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Registration not found"));
         Organizer organizer = registration.getEdition().getOrganizer();
+        if (!registration.getEdition().getId().equals(editionId)){
+            throw new ResourceNotFoundException("Registration does not belong to the specified edition.");
+        }
         if (!organizer.getId().equals(organizerId)) {
             throw new NotAllowedException("Organizer not authorized for this registration.");
         }
         return registration;
     }
 
-    @Transactional
-    public RegistrationResponse approveRegistration(HandleRegistrationRequest handleRegistrationRequest) {
+    private RegistrationResponse approveRegistration(HandleRegistrationRequest handleRegistrationRequest) {
         Registration registration = findRegistrationForOrganizer(handleRegistrationRequest.registrationId(),
-                handleRegistrationRequest.organizerId());
+                handleRegistrationRequest.organizerId(), handleRegistrationRequest.editionId());
 
         boolean hasMatches = matchRepository.existsByEditionId(registration.getEdition().getId());
         if (hasMatches) {
@@ -93,15 +95,26 @@ public class RegistrationService {
                 registration.getTeam().getId(), registration.getStatus());
     }
 
-    @Transactional
-    public RegistrationResponse rejectRegistration(HandleRegistrationRequest handleRegistrationRequest) {
+    private RegistrationResponse rejectRegistration(HandleRegistrationRequest handleRegistrationRequest) {
         Registration registration = findRegistrationForOrganizer(handleRegistrationRequest.registrationId(),
-                handleRegistrationRequest.organizerId());
+                handleRegistrationRequest.organizerId(), handleRegistrationRequest.editionId());
 
         registration.reject();
 
         return new RegistrationResponse(registration.getId(), registration.getEdition().getId(),
                 registration.getTeam().getId(), registration.getStatus());
+    }
+
+    @Transactional
+    public RegistrationResponse changeStatus(HandleRegistrationRequest request) {
+        if (request.status() == null) {
+            throw new BadRequestException("Status cannot be null.");
+        }
+        return switch (request.status()) {
+            case APPROVED -> approveRegistration(request);
+            case REJECTED -> rejectRegistration(request);
+            case PENDING -> throw new BadRequestException("Status must be APPROVED or REJECTED.");
+        };
     }
 
     @Transactional(readOnly = true)
