@@ -1,6 +1,8 @@
 package com.github.joaogsantana10.championshipleague.infrastructure.http;
 
+import com.github.joaogsantana10.championshipleague.application.dto.input.CorrectMatchResultRequest;
 import com.github.joaogsantana10.championshipleague.application.dto.input.MatchResultRequest;
+import com.github.joaogsantana10.championshipleague.application.dto.output.CorrectMatchResultResponse;
 import com.github.joaogsantana10.championshipleague.application.dto.output.MatchResultResponse;
 import com.github.joaogsantana10.championshipleague.application.service.MatchService;
 import org.springframework.web.bind.annotation.*;
@@ -29,5 +31,19 @@ public class MatchController {
         );
         return matchService.registerMatchResult(request);
     }
+
+    @PatchMapping("/score-correction")
+    public CorrectMatchResultResponse correctMatchResult(@PathVariable UUID matchId,
+                                                         @RequestHeader ("X-Organizer-Id") UUID organizerId,
+                                                         @RequestBody UpdateMatchScoresBody body) {
+        var request = new CorrectMatchResultRequest(
+                matchId,
+                organizerId,
+                body.homeScore(),
+                body.awayScore()
+        );
+        return matchService.correctMatchResult(request);
+    }
+
 
 }
