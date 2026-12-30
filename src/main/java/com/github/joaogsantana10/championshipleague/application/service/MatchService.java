@@ -122,6 +122,7 @@ public class MatchService {
         return matchRepository.findByEditionIdOrderByMatchDayAscHomeTeamName(editionId)
                 .stream()
                 .map(match -> new MatchResponse(
+                        match.getId(),
                         match.getMatchDay(),
                         match.getMatchDate(),
                         match.getHomeTeam().getId(),
