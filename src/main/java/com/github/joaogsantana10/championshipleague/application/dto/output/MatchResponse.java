@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record MatchResponse(
+        UUID matchId,
         int matchDay,
         LocalDateTime matchDate,
         UUID homeTeamId,
