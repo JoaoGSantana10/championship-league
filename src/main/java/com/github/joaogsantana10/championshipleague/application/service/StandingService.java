@@ -120,7 +120,7 @@ public class StandingService {
         List<StandingResponse> rankedStandings = new ArrayList<>();
         for (int i = 0; i < standings.size(); i++) {
             Standing standing = standings.get(i);
-            rankedStandings.add(new  StandingResponse(
+            rankedStandings.add(new StandingResponse(
                     standing.getRegistration().getTeam().getName(),
                     standing.getWins(),
                     standing.getDraws(),

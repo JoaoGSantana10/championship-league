@@ -36,7 +36,6 @@ public class Standing {
     @Column
     private int goalsAgainst;
 
-
     @OneToOne
     @JoinColumn(name = "registration_id", nullable = false)
     private Registration registration;
