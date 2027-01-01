@@ -2,11 +2,13 @@ package com.github.joaogsantana10.championshipleague.infrastructure.http;
 
 import com.github.joaogsantana10.championshipleague.application.dto.input.HandleRegistrationRequest;
 import com.github.joaogsantana10.championshipleague.application.dto.input.RegistrationRequest;
+import com.github.joaogsantana10.championshipleague.application.dto.output.EditionRegistrationResponse;
 import com.github.joaogsantana10.championshipleague.application.dto.output.RegistrationResponse;
 import com.github.joaogsantana10.championshipleague.application.service.RegistrationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -42,5 +44,12 @@ public class RegistrationController {
                 body.status()
         );
         return registrationService.changeStatus(request);
+    }
+
+    @GetMapping
+    public List<EditionRegistrationResponse> getRegistrationsForEdition(@PathVariable UUID editionId,
+                                                                       @RequestHeader ("X-Organizer-Id")
+                                                                       UUID organizerId) {
+        return registrationService.findRegistrationsByEditionId(editionId, organizerId);
     }
 }
