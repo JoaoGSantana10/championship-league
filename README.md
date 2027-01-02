@@ -281,6 +281,7 @@ Os registros de desenvolvimento documentam as decisões de modelagem, os aprendi
 - [Aprovar e rejeitar inscrição — dia 31](docs/semana-5/dia-31/aprovar-e-rejeitar-inscricao.md)
 - [Calendário, placar e dedução de pontos na API — dia 32](docs/semana-5/dia-32/calendario-placar-e-deducao-de-pontos-na-api.md)
 - [Consultas da edição na API — dia 33](docs/semana-5/dia-33/consultas-da-edicao-na-api.md)
+- [Planejamento da segurança — dia 34](docs/semana-5/dia-34/planejamento-da-seguranca-jwt-e-perfis.md)
 
 </details>
 
